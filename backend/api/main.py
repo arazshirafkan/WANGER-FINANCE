@@ -77,7 +77,7 @@ def create_app() -> FastAPI:
     setup_logging(settings.log_level)
     docs = not settings.is_production
     app = FastAPI(
-        title="Wanger Trading API",
+        title="Wanger Finance API",
         version=settings.version,
         openapi_url=f"{API}/openapi.json" if docs else None,
         docs_url=f"{API}/docs" if docs else None,

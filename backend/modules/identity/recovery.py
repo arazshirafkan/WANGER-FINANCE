@@ -22,22 +22,22 @@ Purpose = Literal["reset", "verify"]
 LIFETIME = {"reset": timedelta(hours=1), "verify": timedelta(days=1)}
 TEXTS = {
     ("reset", "en"): (
-        "Choose a new Wanger Trading password",
+        "Choose a new Wanger Finance password",
         "Someone asked for a new password for this account. If it was you, open this link within one hour:\n\n"
         "{link}\n\nIf it was not you, ignore this message. Your password stays as it is.\n",
     ),
     ("verify", "en"): (
-        "Confirm your email for Wanger Trading",
+        "Confirm your email for Wanger Finance",
         "Open this link within 24 hours to confirm that this address is yours:\n\n{link}\n\n"
         "If you did not create an account, ignore this message.\n",
     ),
     ("reset", "fa"): (
-        "رمز تازه برای Wanger Trading",
+        "رمز تازه برای Wanger Finance",
         "برای این حساب رمز تازه درخواست شده است. اگر کار شماست، تا یک ساعت این پیوند را باز کنید:\n\n"
         "{link}\n\nاگر کار شما نیست، این پیام را نادیده بگیرید. رمزتان تغییری نمی‌کند.\n",
     ),
     ("verify", "fa"): (
-        "تأیید ایمیل در Wanger Trading",
+        "تأیید ایمیل در Wanger Finance",
         "برای تأیید اینکه این نشانی مال شماست، تا ۲۴ ساعت این پیوند را باز کنید:\n\n{link}\n\n"
         "اگر حسابی نساخته‌اید، این پیام را نادیده بگیرید.\n",
     ),

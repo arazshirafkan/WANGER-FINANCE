@@ -1,7 +1,7 @@
 [project]
-name = "wanger-trading"
+name = "wanger-finance"
 version = "0.1.0"
-description = "Wanger Trading - financial decision intelligence platform (backend)"
+description = "Wanger Finance - financial decision intelligence platform (backend)"
 requires-python = ">=3.12"
 license = "AGPL-3.0-or-later"
 dependencies = [

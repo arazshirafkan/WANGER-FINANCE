@@ -2174,7 +2174,7 @@ wheels = [
 ]
 
 [[package]]
-name = "wanger-trading"
+name = "wanger-finance"
 version = "0.1.0"
 source = { virtual = "." }
 dependencies = [

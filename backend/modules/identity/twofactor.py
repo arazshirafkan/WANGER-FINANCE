@@ -96,10 +96,10 @@ def start(db: Session, user: User, password: str | None) -> dict[str, str]:
     raw = secrets.token_bytes(20)
     user.totp_secret, user.totp_last_step = _box().encrypt(raw).decode(), None
     secret = base64.b32encode(raw).decode()
-    label = quote(f"Wanger Trading:{user.email}")
+    label = quote(f"Wanger Finance:{user.email}")
     return {
         "secret": secret,
-        "uri": f"otpauth://totp/{label}?{urlencode({'secret': secret, 'issuer': 'Wanger Trading'}, quote_via=quote)}",
+        "uri": f"otpauth://totp/{label}?{urlencode({'secret': secret, 'issuer': 'Wanger Finance'}, quote_via=quote)}",
     }
 
 

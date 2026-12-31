@@ -21,7 +21,7 @@ const GROUPS = [
 export function Logo() {
   return (
     <span className="flex items-center gap-2.5 font-semibold tracking-tight" dir="ltr">
-      <img src="/icon.svg" alt="" width="28" height="28" /> Wanger Trading
+      <img src="/icon.svg" alt="" width="28" height="28" /> Wanger Finance
     </span>
   )
 }

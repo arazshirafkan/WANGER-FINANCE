@@ -12,7 +12,7 @@
 - **Software has errors.** Check anything important a second way. The software comes without warranty, as the
   [licence](../LICENSE) says.
 
-Wanger Trading sends no real orders and holds no money. Whoever runs a public installation must check whether local law on
+Wanger Finance sends no real orders and holds no money. Whoever runs a public installation must check whether local law on
 financial services applies, and may need further warnings.
 
 <div dir="rtl">

@@ -52,7 +52,7 @@ def run(email_to: str | None = None) -> int:
 
     def email() -> str:
         assert email_to
-        mail.send(email_to, "Wanger Trading: test message", "This installation can send email.")
+        mail.send(email_to, "Wanger Finance: test message", "This installation can send email.")
         return "the server accepted the message; look in the inbox and in the spam folder"
 
     checks: list[tuple[str, Callable[[], str] | None, str]] = [

@@ -100,7 +100,7 @@ jobs:
           docker compose run --rm -T ops verify "$prefix"
       - name: Production refuses insecure settings
         run: |
-          if docker run --rm -e WANGER_ENV=production wanger-trading:local python -c "import backend.api.main"; then exit 1; fi
+          if docker run --rm -e WANGER_ENV=production wanger-finance:local python -c "import backend.api.main"; then exit 1; fi
       - name: Production overlay is valid
         run: WANGER_DOMAIN=example.com docker compose -f docker-compose.yml -f infrastructure/compose.production.yml config --quiet
       - if: failure()

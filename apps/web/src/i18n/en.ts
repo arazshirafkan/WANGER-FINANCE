@@ -1,6 +1,6 @@
 export default {
   app: {
-    name: 'Wanger Trading',
+    name: 'Wanger Finance',
     paper_only: 'Paper trading only',
     paper_note: 'Orders here are simulated. Nothing is sent to an exchange or broker.',
     disclaimer: 'Wanger helps you examine decisions. It does not give investment advice, and no result here predicts or guarantees a future one.',

@@ -35,7 +35,7 @@ os.environ.update(
     WANGER_UPLOAD_DIR=tempfile.mkdtemp(prefix="wanger-e2e-"),
     WANGER_SMTP_HOST="127.0.0.1",
     WANGER_SMTP_SECURITY="none",
-    WANGER_SMTP_FROM="Wanger Trading <no-reply@example.com>",
+    WANGER_SMTP_FROM="Wanger Finance <no-reply@example.com>",
     WANGER_WORKER_POLL_SECONDS="0.2",
     WANGER_PAPER_POLL_SECONDS="1",
     WANGER_LOG_LEVEL="WARNING",

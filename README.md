@@ -1,4 +1,4 @@
-# Wanger Trading
+# Wanger Finance
 
 **Think clearly. Trade responsibly.**
 
