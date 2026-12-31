@@ -51,6 +51,7 @@ class Fact:
 class FactSheet:
     facts: list[Fact] = field(default_factory=list)
     unavailable: list[dict[str, Any]] = field(default_factory=list)
+    private: bool = False  # tells of real holdings: goes to a remote model only with a separate consent
 
     def add(
         self, code: str, category: str, source: str, as_of: datetime | None = None, **params: Any
@@ -308,8 +309,13 @@ def economy(db: Session, sheet: FactSheet) -> None:
 
 def portfolio(db: Session, user: User, sheet: FactSheet) -> None:
     rows = list(
-        db.scalars(select(Portfolio).where(Portfolio.user_id == user.id).order_by(Portfolio.created_at))
+        db.scalars(
+            select(Portfolio)
+            .where(Portfolio.user_id == user.id, Portfolio.status == "active")
+            .order_by(Portfolio.created_at)
+        )
     )
+    sheet.private = sheet.private or bool(rows)
     if not rows:
         sheet.missing("portfolio", "no_portfolio")
     for p in rows[:3]:
@@ -371,7 +377,8 @@ def risk(db: Session, user: User, sheet: FactSheet) -> None:
     for a in db.scalars(select(PaperAccount).where(PaperAccount.user_id == user.id, ~PaperAccount.archived)):
         v = paper.value_account(db, a)
         scopes.append((a.name, a.currency, paper.holdings(v), v.equity, v.complete))
-    for p in db.scalars(select(Portfolio).where(Portfolio.user_id == user.id)):
+    for p in db.scalars(select(Portfolio).where(Portfolio.user_id == user.id, Portfolio.status == "active")):
+        sheet.private = True
         pv = portfolios.value_portfolio(db, p)
         scopes.append((p.name, p.currency, portfolios.risk_holdings(pv), pv.value, pv.complete))
     for name, currency, holdings, equity, complete in scopes:

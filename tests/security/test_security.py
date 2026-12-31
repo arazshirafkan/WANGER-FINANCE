@@ -15,11 +15,13 @@ pytestmark = pytest.mark.integration
 
 
 ALERT = {"name": "a", "timeframe": "1h", "conditions": [{"left": {"kind": "price"}, "op": "above", "right": {"kind": "value", "value": "1"}}]}  # fmt: skip
+BOARD = {"name": "b", "config": {"widgets": [{"id": "a", "kind": "summary"}]}}
 DEPOSIT = {"type": "deposit", "traded_at": "2026-01-01T00:00:00Z", "amount": "1"}
 DRAWING = {"kind": "horizontal", "points": [{"ts": "2026-01-01T00:00:00Z", "price": "1"}]}
 # Routes whose identifier in the address is public, or not an identifier of anyone's data.
 SHARED = {
     "/auth/oidc/{provider}/start", "/auth/oidc/{provider}/callback", "/learning/lessons/{lesson_id}/complete",
+    "/calculators/{name}",
 }  # fmt: skip
 
 
@@ -78,11 +80,13 @@ def owned(api, run_jobs):
     watch = api.post("/watchlists", {"name": "w"})
     alert = api.post("/alerts", ALERT | {"instrument_id": btc})
     drawing = api.post(f"/charts/drawings/{btc}", DRAWING)
+    limit = api.post("/portfolio-alerts", {"portfolio_id": p["id"], "kind": "cash_below", "threshold": "1"})
+    board = api.post("/dashboards", BOARD)
     layout = api.post(
         "/charts/layouts", {"name": "l", "config": {"panes": [{"instrument_id": btc, "timeframe": "1d"}]}}
     )
     return {
-        "watchlist": watch["id"], "alert": alert["id"], "drawing": drawing["id"], "layout": layout["id"],
+        "limit": limit["id"], "board": board["id"], "watchlist": watch["id"], "alert": alert["id"], "drawing": drawing["id"], "layout": layout["id"],
         "risk": risk["id"], "decision": d["id"], "rule": rule["id"], "account": acc["id"], "order": order["id"], "position": pos["id"],
         "trade": t["id"], "attachment": att["id"], "import": imp["id"], "portfolio": p["id"], "transaction": transaction["id"], "book": p["accounts"][0]["id"], "batch": batch["id"],
         "strategy": st["id"], "version": st["versions"][0]["id"], "backtest": bt["id"], "research": rs["id"], "report": rep["id"],
@@ -158,8 +162,15 @@ def test_no_resource_is_reachable_by_another_user(owned, make_user):
         ("POST", f"/portfolios/{o['portfolio']}/rebalance", {"method": "equal"}),
         ("GET", f"/backtests/compare?ids={o['backtest']}&ids={o['backtest']}", None),
         ("PATCH", f"/learning/insights/{o['decision']}", {"dismissed": True}), ("DELETE", f"/me/identities/{o['decision']}", None),
+        ("PUT", f"/dashboards/{o['board']}", BOARD), ("DELETE", f"/dashboards/{o['board']}", None), ("GET", f"/fundamentals/{o['instrument']}", None),
+        ("PATCH", f"/portfolio-alerts/{o['limit']}", {"status": "paused"}), ("DELETE", f"/portfolio-alerts/{o['limit']}", None),
         # Foreign identifiers inside a body must not be accepted either.
         ("POST", "/journal/trades", trade(o["instrument"])), ("POST", "/journal/trades", trade(o["btc"], strategy_id=o["strategy"])),
+        ("POST", "/portfolio-alerts", {"portfolio_id": o["portfolio"], "kind": "cash_below", "threshold": "1"}),
+        ("POST", "/portfolio-alerts", {"portfolio_id": mine["id"], "instrument_id": o["instrument"], "kind": "weight_above", "threshold": "0.5"}),
+        ("POST", "/exports", {"portfolio_id": o["portfolio"], "kind": "statement", "format": "csv"}),
+        ("POST", "/dashboards", {"name": "z", "config": {**BOARD["config"], "portfolio_id": o["portfolio"]}}),
+        ("POST", "/dashboards", {"name": "z", "config": {**BOARD["config"], "benchmark_id": o["instrument"]}}),
         ("POST", "/decisions", decision(o["btc"], risk_profile_id=o["risk"])), ("POST", "/decisions", decision(o["btc"], strategy_version_id=o["version"])),
     ]  # fmt: skip
     # Clears the caller's own list only, and answers the same whether or not the instrument exists.
@@ -174,7 +185,7 @@ def test_no_resource_is_reachable_by_another_user(owned, make_user):
     untested = [
         f"{method.upper()} {template}"
         for template, methods in x.http.app.openapi()["paths"].items()
-        if "{" in template and template.removeprefix("/api/v1") not in SHARED
+        if "{" in template and template.removeprefix("/api/v1") not in SHARED and "/admin/" not in template
         for method in methods
         if not any(
             m == method.upper() and re.fullmatch(re.sub(r"\{\w+\}", "[^/]+", template), p) for m, p in tried
@@ -196,6 +207,20 @@ def test_no_resource_is_reachable_by_another_user(owned, make_user):
     assert foreign == []
     for path in ("/journal/trades", "/decisions", "/replay"):
         assert x.get(path)["total"] == 0
+
+
+def test_every_admin_route_needs_the_role(api):
+    from backend.api.main import app
+
+    checked = 0
+    for path, methods in app.openapi()["paths"].items():
+        if path.startswith("/api/v1/admin/"):
+            url = re.sub(r"\{\w+\}", api.user["id"], path)
+            for method in methods:
+                r = api.http.request(method.upper(), url, json={})
+                assert (r.status_code, r.json()["error"]["code"]) == (403, "admin_only"), (method, path)
+                checked += 1
+    assert checked == 7
 
 
 def test_every_route_needs_a_session(database):

@@ -70,8 +70,11 @@ def audit(
     )
 
 
-def enqueue(db: Session, kind: str, **payload: Any) -> None:
-    db.add(Job(kind=kind, payload=jsonable(payload)))
+def enqueue(db: Session, kind: str, *, run_at: datetime | None = None, **payload: Any) -> None:
+    job = Job(kind=kind, payload=jsonable(payload))
+    if run_at is not None:
+        job.run_at = run_at
+    db.add(job)
 
 
 def allow_purge(db: Session) -> None:

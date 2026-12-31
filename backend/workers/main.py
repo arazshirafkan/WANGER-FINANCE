@@ -27,6 +27,7 @@ from backend.core.config import get_settings
 from backend.core.db import session_factory
 from backend.core.logging import error_tracker, request_id_var, setup_logging
 from backend.core.platform_models import Job, WorkerHeartbeat
+from backend.modules.alerts import portfolios as portfolio_alerts
 from backend.modules.alerts import service as alerts
 from backend.modules.backtesting import service as backtests
 from backend.modules.identity.models import EmailToken, User, UserSession
@@ -35,6 +36,7 @@ from backend.modules.journal import service as journal
 from backend.modules.journal.models import ImportBatch
 from backend.modules.learning import service as learning
 from backend.modules.market_data.service import prune
+from backend.modules.news.service import collect
 from backend.modules.paper_trading.models import PaperAccount
 from backend.modules.paper_trading.service import (
     holdings,
@@ -43,7 +45,7 @@ from backend.modules.paper_trading.service import (
     thin_equity,
     value_account,
 )
-from backend.modules.portfolio.models import Portfolio
+from backend.modules.portfolio.models import Portfolio, TransactionImportBatch
 from backend.modules.portfolio.service import record_valuation, value_portfolio
 from backend.modules.risk.domain import exposure
 from backend.modules.risk.models import ExposureSnapshot
@@ -140,6 +142,17 @@ def alert_tick() -> None:
         log.info("alerts", extra=result)
 
 
+def portfolio_alert_tick() -> None:
+    result = portfolio_alerts.run_round(session_factory())
+    if result["fired"] or result["failed"]:
+        log.info("portfolio alerts", extra=result)
+
+
+def news_tick() -> None:
+    with session_factory().begin() as db:
+        log.info("news", extra={"collected": collect(db)})
+
+
 def scan_tick() -> None:
     for timeframe in scanner.SCANNED:
         result = scanner.refresh(timeframe)
@@ -169,7 +182,7 @@ def snapshot_valuations() -> None:
     """Daily portfolio values and exposure history."""
     factory = session_factory()
     with factory() as db:
-        folios = list(db.scalars(select(Portfolio.id)))
+        folios = list(db.scalars(select(Portfolio.id).where(Portfolio.status == "active")))
         accounts = list(db.scalars(select(PaperAccount.id).where(~PaperAccount.archived)))
     for portfolio_id in folios:
         try:
@@ -212,6 +225,14 @@ def cleanup() -> None:
         db.execute(
             update(ImportBatch)
             .where(ImportBatch.status == "uploaded", ImportBatch.created_at < now - timedelta(days=1))
+            .values(content=None, status="expired")
+        )
+        db.execute(
+            update(TransactionImportBatch)
+            .where(
+                TransactionImportBatch.status == "uploaded",
+                TransactionImportBatch.created_at < now - timedelta(days=1),
+            )
             .values(content=None, status="expired")
         )
         db.execute(delete(WorkerHeartbeat).where(WorkerHeartbeat.beat_at < now - timedelta(days=1)))
@@ -265,12 +286,15 @@ def main() -> None:
         every(20, "heartbeat", lambda: heartbeat(name)),
         every(settings.paper_poll_seconds, "paper", lambda: _locked("paper", paper_tick)),
         every(settings.alert_poll_seconds, "alerts", lambda: _locked("alerts", alert_tick)),
+        every(300, "portfolio_alerts", lambda: _locked("portfolio_alerts", portfolio_alert_tick)),
         every(60, "scanner", lambda: _locked("scanner", scan_tick)),
         every(900, "equity", lambda: _locked("equity", equity_tick)),
         every(3600, "valuations", lambda: _locked("valuations", snapshot_valuations)),
         every(3600, "cleanup", lambda: _locked("cleanup", cleanup)),
         every(60, "requeue", requeue_abandoned),
     ]
+    if settings.news_enabled:
+        threads.append(every(1800, "news", lambda: _locked("news", news_tick)))
     log.info("worker started", extra={"worker": name})
     while not stop.is_set():
         try:

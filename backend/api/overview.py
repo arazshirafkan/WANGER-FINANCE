@@ -28,7 +28,11 @@ router = APIRouter(prefix="/overview", tags=["overview"])
 @router.get("")
 def overview(user: CurrentUser, db: Db) -> dict[str, Any]:
     folios = []
-    for p in db.scalars(select(Portfolio).where(Portfolio.user_id == user.id).order_by(Portfolio.created_at)):
+    for p in db.scalars(
+        select(Portfolio)
+        .where(Portfolio.user_id == user.id, Portfolio.status == "active")
+        .order_by(Portfolio.created_at)
+    ):
         v = value_portfolio(db, p)
         folios.append(
             {

@@ -23,13 +23,21 @@ from backend.core.config import get_settings
 from backend.core.errors import AppError
 from backend.core.logging import error_tracker, request_id_var, setup_logging
 from backend.core.money import jsonable
+from backend.modules.administration.router import router as admin_router
 from backend.modules.ai_research.router import reports_router
 from backend.modules.ai_research.router import router as research_router
+from backend.modules.alerts.portfolios import router as portfolio_alerts_router
 from backend.modules.alerts.router import router as alerts_router
 from backend.modules.analysis.router import router as analysis_router
 from backend.modules.backtesting.router import router as backtest_router
+from backend.modules.calculators.router import router as calculators_router
 from backend.modules.charts.router import router as charts_router
+from backend.modules.dashboards.router import router as dashboards_router
 from backend.modules.decisions.router import router as decisions_router
+from backend.modules.economic_calendar.router import router as calendar_router
+from backend.modules.entitlements.router import router as plans_router
+from backend.modules.exports.router import router as exports_router
+from backend.modules.fundamentals.router import router as fundamentals_router
 from backend.modules.identity.router import me_router
 from backend.modules.identity.router import router as auth_router
 from backend.modules.instruments.router import router as instruments_router
@@ -37,6 +45,7 @@ from backend.modules.journal.router import router as journal_router
 from backend.modules.learning.router import router as learning_router
 from backend.modules.market_data.router import router as market_router
 from backend.modules.market_regime.router import router as regime_router
+from backend.modules.news.router import router as news_router
 from backend.modules.notifications.router import router as notifications_router
 from backend.modules.paper_trading.router import router as paper_router
 from backend.modules.performance.router import router as performance_router
@@ -50,11 +59,13 @@ from backend.modules.watchlists.router import scanner_router
 
 log = logging.getLogger("wanger.http")
 API = "/api/v1"
-SLOW_PATHS = {f"{API}/research/ask", f"{API}/reports"}
+SLOW_PATHS = {f"{API}/research/ask", f"{API}/reports", f"{API}/exports"}
 ROUTERS = (
     auth_router, me_router, overview.router, instruments_router, market_router, regime_router, analysis_router, watchlists_router, scanner_router, alerts_router, charts_router, decisions_router, risk_router,
     journal_router, performance_router, strategies_router, backtest_router, paper_router, portfolio_router, wealth_router, research_router,
     reports_router, replay_router, learning_router, notifications_router, health.ops_router,
+    dashboards_router, calculators_router, news_router, calendar_router, fundamentals_router, portfolio_alerts_router, exports_router,
+    plans_router, admin_router,
 )  # fmt: skip
 CSP = (
     "default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; "

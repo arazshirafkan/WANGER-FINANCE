@@ -4,8 +4,9 @@ from __future__ import annotations
 
 import logging
 import uuid
-from datetime import datetime, timedelta
+from datetime import UTC, datetime, timedelta
 from typing import Annotated, Any, Literal
+from zoneinfo import ZoneInfo
 
 import numpy as np
 from pydantic import BaseModel, ConfigDict, Field, model_validator
@@ -188,8 +189,22 @@ def evaluate(db: Session, alert: Alert, now: datetime, reader: Reader | None = N
         symbol=alert.instrument.symbol, price=price, instrument_id=alert.instrument_id, currency=alert.instrument.quote_currency,
     )  # fmt: skip
     if alert.email:
-        enqueue(db, "alert_email", event_id=event.id)
+        enqueue(
+            db, "alert_email", run_at=after_quiet(db.get_one(User, alert.user_id), now), event_id=event.id
+        )
     return True
+
+
+def after_quiet(user: User, now: datetime) -> datetime | None:
+    """When the quiet hours end that ``now`` lies in, or None outside of them."""
+    if user.quiet_from is None or user.quiet_to is None:
+        return None
+    local = now.astimezone(ZoneInfo(user.timezone))
+    length = (user.quiet_to - user.quiet_from) % 24
+    if (local.hour - user.quiet_from) % 24 >= length:
+        return None
+    end = local.replace(hour=user.quiet_to, minute=0, second=0, microsecond=0)
+    return (end if end > local else end + timedelta(days=1)).astimezone(UTC)
 
 
 def run_round(factory: sessionmaker[Session]) -> dict[str, int]:

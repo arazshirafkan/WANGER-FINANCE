@@ -46,6 +46,12 @@ def main() -> None:
     plan = commands.add_parser("set-plan", help="assign a plan")
     plan.add_argument("email")
     plan.add_argument("plan", choices=sorted(PLANS))
+    for name, text in (
+        ("grant-admin", "make an account an administrator"),
+        ("revoke-admin", "take the role away"),
+    ):
+        commands.add_parser(name, help=text).add_argument("email")
+    commands.add_parser("collect-news", help="read the publishers' feeds and calendars now")
     check = commands.add_parser("check-services", help="try the configured outside services for real")
     check.add_argument("--email-to", help="also send one test message to this address")
     args = parser.parse_args()
@@ -93,6 +99,20 @@ def main() -> None:
         elif args.command == "set-plan":
             db.merge(Entitlement(user_id=_user(db, args.email).id, plan=args.plan, overrides={}))
             print("plan set")
+        elif args.command in ("grant-admin", "revoke-admin"):
+            from backend.core.platform_models import audit
+
+            user = _user(db, args.email)
+            user.role = "admin" if args.command == "grant-admin" else "user"
+            audit(db, None, f"cli.{args.command}", "user", user.id)
+            print(f"role is now {user.role}")
+            if user.role == "admin" and user.totp_enabled_at is None:
+                print("the administration pages open once this account has turned on two-step sign-in")
+        elif args.command == "collect-news":
+            from backend.modules.news.service import collect
+
+            for source, counts in collect(db).items():
+                print(source, counts)
 
 
 if __name__ == "__main__":

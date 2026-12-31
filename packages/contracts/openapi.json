@@ -330,6 +330,169 @@
     "title": "AccountPatch",
     "type": "object"
    },
+   "ActiveIn": {
+    "additionalProperties": false,
+    "properties": {
+     "is_active": {
+      "title": "Is Active",
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "is_active"
+    ],
+    "title": "ActiveIn",
+    "type": "object"
+   },
+   "AdminAuditOut": {
+    "properties": {
+     "action": {
+      "title": "Action",
+      "type": "string"
+     },
+     "created_at": {
+      "format": "date-time",
+      "title": "Created At",
+      "type": "string"
+     },
+     "detail": {
+      "additionalProperties": true,
+      "title": "Detail",
+      "type": "object"
+     },
+     "entity": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Entity"
+     },
+     "entity_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Entity Id"
+     },
+     "id": {
+      "format": "uuid",
+      "title": "Id",
+      "type": "string"
+     },
+     "user_id": {
+      "anyOf": [
+       {
+        "format": "uuid",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "User Id"
+     }
+    },
+    "required": [
+     "id",
+     "created_at",
+     "user_id",
+     "action",
+     "entity",
+     "entity_id",
+     "detail"
+    ],
+    "title": "AdminAuditOut",
+    "type": "object"
+   },
+   "AdminUserOut": {
+    "properties": {
+     "created_at": {
+      "format": "date-time",
+      "title": "Created At",
+      "type": "string"
+     },
+     "display_name": {
+      "title": "Display Name",
+      "type": "string"
+     },
+     "email": {
+      "title": "Email",
+      "type": "string"
+     },
+     "email_verified": {
+      "title": "Email Verified",
+      "type": "boolean"
+     },
+     "id": {
+      "format": "uuid",
+      "title": "Id",
+      "type": "string"
+     },
+     "is_active": {
+      "title": "Is Active",
+      "type": "boolean"
+     },
+     "last_seen_at": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Last Seen At"
+     },
+     "plan": {
+      "title": "Plan",
+      "type": "string"
+     },
+     "plan_until": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Plan Until"
+     },
+     "role": {
+      "title": "Role",
+      "type": "string"
+     },
+     "two_factor": {
+      "title": "Two Factor",
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "id",
+     "email",
+     "display_name",
+     "role",
+     "is_active",
+     "email_verified",
+     "two_factor",
+     "created_at",
+     "last_seen_at",
+     "plan",
+     "plan_until"
+    ],
+    "title": "AdminUserOut",
+    "type": "object"
+   },
    "AlertIn": {
     "additionalProperties": false,
     "properties": {
@@ -785,6 +948,70 @@
     "title": "BacktestIn",
     "type": "object"
    },
+   "BatchOut": {
+    "properties": {
+     "created_at": {
+      "format": "date-time",
+      "title": "Created At",
+      "type": "string"
+     },
+     "filename": {
+      "title": "Filename",
+      "type": "string"
+     },
+     "finished_at": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Finished At"
+     },
+     "id": {
+      "format": "uuid",
+      "title": "Id",
+      "type": "string"
+     },
+     "report": {
+      "additionalProperties": true,
+      "title": "Report",
+      "type": "object"
+     },
+     "status": {
+      "title": "Status",
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "created_at",
+     "filename",
+     "status",
+     "report",
+     "finished_at"
+    ],
+    "title": "BatchOut",
+    "type": "object"
+   },
+   "Body_upload_api_v1_portfolios__portfolio_id__imports_post": {
+    "properties": {
+     "file": {
+      "contentMediaType": "application/octet-stream",
+      "format": "binary",
+      "title": "File",
+      "type": "string"
+     }
+    },
+    "required": [
+     "file"
+    ],
+    "title": "Body_upload_api_v1_portfolios__portfolio_id__imports_post",
+    "type": "object"
+   },
    "Body_upload_attachment_api_v1_journal_trades__trade_id__attachments_post": {
     "properties": {
      "file": {
@@ -813,6 +1040,22 @@
      "file"
     ],
     "title": "Body_upload_import_api_v1_journal_imports_post",
+    "type": "object"
+   },
+   "CalculateIn": {
+    "additionalProperties": false,
+    "properties": {
+     "values": {
+      "additionalProperties": true,
+      "maxProperties": 20,
+      "title": "Values",
+      "type": "object"
+     }
+    },
+    "required": [
+     "values"
+    ],
+    "title": "CalculateIn",
     "type": "object"
    },
    "CandleOut": {
@@ -984,6 +1227,51 @@
     "title": "CitationOut",
     "type": "object"
    },
+   "ClassifyIn": {
+    "additionalProperties": false,
+    "properties": {
+     "country": {
+      "anyOf": [
+       {
+        "pattern": "^[A-Z]{2}$",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Country"
+     },
+     "industry": {
+      "anyOf": [
+       {
+        "maxLength": 120,
+        "minLength": 1,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Industry"
+     },
+     "sector": {
+      "anyOf": [
+       {
+        "maxLength": 60,
+        "minLength": 1,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Sector"
+     }
+    },
+    "title": "ClassifyIn",
+    "type": "object"
+   },
    "CodeIn": {
     "additionalProperties": false,
     "properties": {
@@ -1147,7 +1435,11 @@
          "etf",
          "index",
          "commodity",
-         "future"
+         "future",
+         "fund",
+         "bond",
+         "government",
+         "other"
         ],
         "type": "string"
        },
@@ -1156,6 +1448,49 @@
        }
       ],
       "title": "Asset Class"
+     },
+     "country": {
+      "anyOf": [
+       {
+        "pattern": "^[A-Z]{2}$",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Country"
+     },
+     "identifiers": {
+      "additionalProperties": {
+       "type": "string"
+      },
+      "default": {},
+      "propertyNames": {
+       "enum": [
+        "isin",
+        "cusip",
+        "figi",
+        "sedol",
+        "cik",
+        "wkn"
+       ]
+      },
+      "title": "Identifiers",
+      "type": "object"
+     },
+     "industry": {
+      "anyOf": [
+       {
+        "maxLength": 120,
+        "minLength": 1,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Industry"
      },
      "min_notional": {
       "anyOf": [
@@ -1234,6 +1569,19 @@
       ],
       "title": "Quote Currency"
      },
+     "sector": {
+      "anyOf": [
+       {
+        "maxLength": 60,
+        "minLength": 1,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Sector"
+     },
      "source_id": {
       "anyOf": [
        {
@@ -1289,6 +1637,126 @@
      }
     },
     "title": "CustomIn",
+    "type": "object"
+   },
+   "DashboardConfig": {
+    "additionalProperties": false,
+    "properties": {
+     "benchmark_id": {
+      "anyOf": [
+       {
+        "format": "uuid",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Benchmark Id"
+     },
+     "currency": {
+      "anyOf": [
+       {
+        "pattern": "^[A-Z0-9]{2,10}$",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Currency"
+     },
+     "period": {
+      "default": "1y",
+      "enum": [
+       "1w",
+       "1m",
+       "3m",
+       "6m",
+       "ytd",
+       "1y",
+       "3y",
+       "5y",
+       "all"
+      ],
+      "title": "Period",
+      "type": "string"
+     },
+     "portfolio_id": {
+      "anyOf": [
+       {
+        "format": "uuid",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Portfolio Id"
+     },
+     "widgets": {
+      "items": {
+       "$ref": "#/components/schemas/Widget"
+      },
+      "maxItems": 30,
+      "minItems": 1,
+      "title": "Widgets",
+      "type": "array"
+     }
+    },
+    "required": [
+     "widgets"
+    ],
+    "title": "DashboardConfig",
+    "type": "object"
+   },
+   "DashboardIn": {
+    "additionalProperties": false,
+    "properties": {
+     "config": {
+      "$ref": "#/components/schemas/DashboardConfig"
+     },
+     "name": {
+      "maxLength": 80,
+      "minLength": 1,
+      "title": "Name",
+      "type": "string"
+     }
+    },
+    "required": [
+     "name",
+     "config"
+    ],
+    "title": "DashboardIn",
+    "type": "object"
+   },
+   "DashboardOut": {
+    "properties": {
+     "config": {
+      "$ref": "#/components/schemas/DashboardConfig"
+     },
+     "id": {
+      "format": "uuid",
+      "title": "Id",
+      "type": "string"
+     },
+     "name": {
+      "title": "Name",
+      "type": "string"
+     },
+     "updated_at": {
+      "format": "date-time",
+      "title": "Updated At",
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "name",
+     "config",
+     "updated_at"
+    ],
+    "title": "DashboardOut",
     "type": "object"
    },
    "DecisionFields": {
@@ -2041,98 +2509,6 @@
     "title": "EmailIn",
     "type": "object"
    },
-   "EventOut": {
-    "properties": {
-     "alert_id": {
-      "anyOf": [
-       {
-        "format": "uuid",
-        "type": "string"
-       },
-       {
-        "type": "null"
-       }
-      ],
-      "title": "Alert Id"
-     },
-     "created_at": {
-      "format": "date-time",
-      "title": "Created At",
-      "type": "string"
-     },
-     "emailed_at": {
-      "anyOf": [
-       {
-        "format": "date-time",
-        "type": "string"
-       },
-       {
-        "type": "null"
-       }
-      ],
-      "title": "Emailed At"
-     },
-     "id": {
-      "format": "uuid",
-      "title": "Id",
-      "type": "string"
-     },
-     "instrument_id": {
-      "format": "uuid",
-      "title": "Instrument Id",
-      "type": "string"
-     },
-     "name": {
-      "title": "Name",
-      "type": "string"
-     },
-     "price": {
-      "anyOf": [
-       {
-        "type": "string"
-       },
-       {
-        "type": "null"
-       }
-      ],
-      "title": "Price"
-     },
-     "readings": {
-      "items": {},
-      "title": "Readings",
-      "type": "array"
-     },
-     "source_id": {
-      "anyOf": [
-       {
-        "type": "string"
-       },
-       {
-        "type": "null"
-       }
-      ],
-      "title": "Source Id"
-     },
-     "symbol": {
-      "title": "Symbol",
-      "type": "string"
-     }
-    },
-    "required": [
-     "id",
-     "created_at",
-     "alert_id",
-     "instrument_id",
-     "name",
-     "symbol",
-     "price",
-     "readings",
-     "source_id",
-     "emailed_at"
-    ],
-    "title": "EventOut",
-    "type": "object"
-   },
    "ExecutionIn": {
     "additionalProperties": false,
     "properties": {
@@ -2196,6 +2572,82 @@
     "title": "ExecutionIn",
     "type": "object"
    },
+   "ExportIn": {
+    "additionalProperties": false,
+    "properties": {
+     "end": {
+      "anyOf": [
+       {
+        "format": "date",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "End"
+     },
+     "format": {
+      "enum": [
+       "pdf",
+       "xlsx",
+       "csv"
+      ],
+      "title": "Format",
+      "type": "string"
+     },
+     "kind": {
+      "enum": [
+       "statement",
+       "performance",
+       "transactions",
+       "realised",
+       "income"
+      ],
+      "title": "Kind",
+      "type": "string"
+     },
+     "locale": {
+      "anyOf": [
+       {
+        "enum": [
+         "en",
+         "fa"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Locale"
+     },
+     "portfolio_id": {
+      "format": "uuid",
+      "title": "Portfolio Id",
+      "type": "string"
+     },
+     "start": {
+      "anyOf": [
+       {
+        "format": "date",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Start"
+     }
+    },
+    "required": [
+     "portfolio_id",
+     "kind",
+     "format"
+    ],
+    "title": "ExportIn",
+    "type": "object"
+   },
    "HTTPValidationError": {
     "properties": {
      "detail": {
@@ -2220,6 +2672,14 @@
       "type": "string"
      },
      "cost": {
+      "title": "Cost",
+      "type": "string"
+     },
+     "freshness": {
+      "title": "Freshness",
+      "type": "string"
+     },
+     "fx_effect": {
       "anyOf": [
        {
         "type": "string"
@@ -2228,32 +2688,38 @@
         "type": "null"
        }
       ],
-      "title": "Cost"
+      "title": "Fx Effect"
      },
-     "freshness": {
-      "title": "Freshness",
-      "type": "string"
+     "fx_rate": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Fx Rate"
      },
-     "id": {
-      "format": "uuid",
-      "title": "Id",
+     "fx_source": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Fx Source"
+     },
+     "income": {
+      "title": "Income",
       "type": "string"
      },
      "instrument_id": {
       "format": "uuid",
       "title": "Instrument Id",
       "type": "string"
-     },
-     "manual_price": {
-      "anyOf": [
-       {
-        "type": "string"
-       },
-       {
-        "type": "null"
-       }
-      ],
-      "title": "Manual Price"
      },
      "market_value": {
       "anyOf": [
@@ -2293,6 +2759,17 @@
       ],
       "title": "Price At"
      },
+     "price_effect": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Price Effect"
+     },
      "price_source": {
       "anyOf": [
        {
@@ -2326,10 +2803,20 @@
        }
       ],
       "title": "Unrealised Pnl"
+     },
+     "weight": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Weight"
      }
     },
     "required": [
-     "id",
      "instrument_id",
      "symbol",
      "name",
@@ -2337,14 +2824,19 @@
      "quote_currency",
      "quantity",
      "average_price",
-     "manual_price",
      "price",
      "price_source",
      "price_at",
      "freshness",
+     "fx_rate",
+     "fx_source",
      "market_value",
+     "weight",
      "cost",
-     "unrealised_pnl"
+     "unrealised_pnl",
+     "price_effect",
+     "fx_effect",
+     "income"
     ],
     "title": "HoldingOut",
     "type": "object"
@@ -2362,7 +2854,11 @@
          "etf",
          "index",
          "commodity",
-         "future"
+         "future",
+         "fund",
+         "bond",
+         "government",
+         "other"
         ],
         "type": "string"
        },
@@ -2648,6 +3144,17 @@
       ],
       "title": "Base Currency"
      },
+     "country": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Country"
+     },
      "exchange": {
       "title": "Exchange",
       "type": "string"
@@ -2660,6 +3167,24 @@
       "format": "uuid",
       "title": "Id",
       "type": "string"
+     },
+     "identifiers": {
+      "additionalProperties": {
+       "type": "string"
+      },
+      "title": "Identifiers",
+      "type": "object"
+     },
+     "industry": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Industry"
      },
      "is_custom": {
       "title": "Is Custom",
@@ -2699,6 +3224,17 @@
      "quote_currency": {
       "title": "Quote Currency",
       "type": "string"
+     },
+     "sector": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Sector"
      },
      "source_id": {
       "anyOf": [
@@ -2759,7 +3295,11 @@
      "quantity_step",
      "min_quantity",
      "min_notional",
-     "spec_verified_at"
+     "spec_verified_at",
+     "country",
+     "sector",
+     "industry",
+     "identifiers"
     ],
     "title": "InstrumentOut",
     "type": "object"
@@ -2781,6 +3321,66 @@
      "instrument_ids"
     ],
     "title": "ItemsIn",
+    "type": "object"
+   },
+   "JobOut": {
+    "properties": {
+     "attempts": {
+      "title": "Attempts",
+      "type": "integer"
+     },
+     "created_at": {
+      "format": "date-time",
+      "title": "Created At",
+      "type": "string"
+     },
+     "error": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Error"
+     },
+     "finished_at": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Finished At"
+     },
+     "id": {
+      "format": "uuid",
+      "title": "Id",
+      "type": "string"
+     },
+     "kind": {
+      "title": "Kind",
+      "type": "string"
+     },
+     "status": {
+      "title": "Status",
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "created_at",
+     "kind",
+     "status",
+     "attempts",
+     "error",
+     "finished_at"
+    ],
+    "title": "JobOut",
     "type": "object"
    },
    "LayoutConfig": {
@@ -3080,6 +3680,71 @@
     "title": "LoginIn",
     "type": "object"
    },
+   "ManualPriceIn": {
+    "additionalProperties": false,
+    "properties": {
+     "day": {
+      "format": "date",
+      "title": "Day",
+      "type": "string"
+     },
+     "instrument_id": {
+      "format": "uuid",
+      "title": "Instrument Id",
+      "type": "string"
+     },
+     "price": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "string"
+       }
+      ],
+      "gt": 0,
+      "title": "Price"
+     }
+    },
+    "required": [
+     "instrument_id",
+     "day",
+     "price"
+    ],
+    "title": "ManualPriceIn",
+    "type": "object"
+   },
+   "ManualPriceOut": {
+    "properties": {
+     "day": {
+      "format": "date",
+      "title": "Day",
+      "type": "string"
+     },
+     "entered_at": {
+      "format": "date-time",
+      "title": "Entered At",
+      "type": "string"
+     },
+     "instrument_id": {
+      "format": "uuid",
+      "title": "Instrument Id",
+      "type": "string"
+     },
+     "price": {
+      "title": "Price",
+      "type": "string"
+     }
+    },
+    "required": [
+     "instrument_id",
+     "day",
+     "price",
+     "entered_at"
+    ],
+    "title": "ManualPriceOut",
+    "type": "object"
+   },
    "MarginIn": {
     "additionalProperties": false,
     "properties": {
@@ -3247,6 +3912,62 @@
      "name"
     ],
     "title": "NameIn",
+    "type": "object"
+   },
+   "NewsOut": {
+    "properties": {
+     "country": {
+      "title": "Country",
+      "type": "string"
+     },
+     "id": {
+      "format": "uuid",
+      "title": "Id",
+      "type": "string"
+     },
+     "published_at": {
+      "format": "date-time",
+      "title": "Published At",
+      "type": "string"
+     },
+     "publisher": {
+      "title": "Publisher",
+      "type": "string"
+     },
+     "retrieved_at": {
+      "format": "date-time",
+      "title": "Retrieved At",
+      "type": "string"
+     },
+     "source_id": {
+      "title": "Source Id",
+      "type": "string"
+     },
+     "title": {
+      "title": "Title",
+      "type": "string"
+     },
+     "topic": {
+      "title": "Topic",
+      "type": "string"
+     },
+     "url": {
+      "title": "Url",
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "title",
+     "url",
+     "publisher",
+     "source_id",
+     "topic",
+     "country",
+     "published_at",
+     "retrieved_at"
+    ],
+    "title": "NewsOut",
     "type": "object"
    },
    "NoteIn": {
@@ -3706,6 +4427,48 @@
     "title": "OrderOut",
     "type": "object"
    },
+   "Page_AdminAuditOut_": {
+    "properties": {
+     "items": {
+      "items": {
+       "$ref": "#/components/schemas/AdminAuditOut"
+      },
+      "title": "Items",
+      "type": "array"
+     },
+     "total": {
+      "title": "Total",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "items",
+     "total"
+    ],
+    "title": "Page[AdminAuditOut]",
+    "type": "object"
+   },
+   "Page_AdminUserOut_": {
+    "properties": {
+     "items": {
+      "items": {
+       "$ref": "#/components/schemas/AdminUserOut"
+      },
+      "title": "Items",
+      "type": "array"
+     },
+     "total": {
+      "title": "Total",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "items",
+     "total"
+    ],
+    "title": "Page[AdminUserOut]",
+    "type": "object"
+   },
    "Page_DecisionOut_": {
     "properties": {
      "items": {
@@ -3731,7 +4494,7 @@
     "properties": {
      "items": {
       "items": {
-       "$ref": "#/components/schemas/EventOut"
+       "$ref": "#/components/schemas/backend__modules__alerts__router__EventOut"
       },
       "title": "Items",
       "type": "array"
@@ -3746,6 +4509,27 @@
      "total"
     ],
     "title": "Page[EventOut]",
+    "type": "object"
+   },
+   "Page_NewsOut_": {
+    "properties": {
+     "items": {
+      "items": {
+       "$ref": "#/components/schemas/NewsOut"
+      },
+      "title": "Items",
+      "type": "array"
+     },
+     "total": {
+      "title": "Total",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "items",
+     "total"
+    ],
+    "title": "Page[NewsOut]",
     "type": "object"
    },
    "Page_OrderOut_": {
@@ -3788,6 +4572,27 @@
      "total"
     ],
     "title": "Page[TradeOut]",
+    "type": "object"
+   },
+   "Page_TransactionOut_": {
+    "properties": {
+     "items": {
+      "items": {
+       "$ref": "#/components/schemas/TransactionOut"
+      },
+      "title": "Items",
+      "type": "array"
+     },
+     "total": {
+      "title": "Total",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "items",
+     "total"
+    ],
+    "title": "Page[TransactionOut]",
     "type": "object"
    },
    "Pane": {
@@ -3978,6 +4783,39 @@
     "title": "PasswordIn",
     "type": "object"
    },
+   "PlanIn": {
+    "additionalProperties": false,
+    "properties": {
+     "plan": {
+      "enum": [
+       "free",
+       "investor",
+       "pro",
+       "advanced",
+       "enterprise"
+      ],
+      "title": "Plan",
+      "type": "string"
+     },
+     "valid_until": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Valid Until"
+     }
+    },
+    "required": [
+     "plan"
+    ],
+    "title": "PlanIn",
+    "type": "object"
+   },
    "Point-Input": {
     "additionalProperties": false,
     "properties": {
@@ -4027,26 +4865,19 @@
     "title": "Point",
     "type": "object"
    },
-   "PortfolioIn": {
+   "PortfolioAccountIn": {
     "additionalProperties": false,
     "properties": {
-     "cash": {
-      "anyOf": [
-       {
-        "type": "number"
-       },
-       {
-        "type": "string"
-       }
+     "kind": {
+      "default": "brokerage",
+      "enum": [
+       "brokerage",
+       "retirement",
+       "wallet",
+       "bank",
+       "other"
       ],
-      "default": "0",
-      "ge": 0,
-      "title": "Cash"
-     },
-     "currency": {
-      "default": "USD",
-      "pattern": "^[A-Z0-9]{2,10}$",
-      "title": "Currency",
+      "title": "Kind",
       "type": "string"
      },
      "name": {
@@ -4059,29 +4890,109 @@
     "required": [
      "name"
     ],
-    "title": "PortfolioIn",
+    "title": "PortfolioAccountIn",
     "type": "object"
    },
-   "PortfolioOut": {
+   "PortfolioAccountOut": {
     "properties": {
-     "cash": {
-      "title": "Cash",
+     "id": {
+      "format": "uuid",
+      "title": "Id",
       "type": "string"
      },
-     "complete": {
-      "title": "Complete",
-      "type": "boolean"
+     "kind": {
+      "title": "Kind",
+      "type": "string"
      },
-     "cost": {
+     "name": {
+      "title": "Name",
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "name",
+     "kind"
+    ],
+    "title": "PortfolioAccountOut",
+    "type": "object"
+   },
+   "PortfolioAlertIn": {
+    "additionalProperties": false,
+    "properties": {
+     "cooldown_hours": {
+      "default": 24,
+      "maximum": 720.0,
+      "minimum": 1.0,
+      "title": "Cooldown Hours",
+      "type": "integer"
+     },
+     "expires_at": {
       "anyOf": [
        {
+        "format": "date-time",
         "type": "string"
        },
        {
         "type": "null"
        }
       ],
-      "title": "Cost"
+      "title": "Expires At"
+     },
+     "instrument_id": {
+      "anyOf": [
+       {
+        "format": "uuid",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Instrument Id"
+     },
+     "kind": {
+      "enum": [
+       "value_above",
+       "value_below",
+       "drawdown_above",
+       "weight_above",
+       "cash_below"
+      ],
+      "title": "Kind",
+      "type": "string"
+     },
+     "portfolio_id": {
+      "format": "uuid",
+      "title": "Portfolio Id",
+      "type": "string"
+     },
+     "threshold": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "string"
+       }
+      ],
+      "ge": 0,
+      "title": "Threshold"
+     }
+    },
+    "required": [
+     "portfolio_id",
+     "kind",
+     "threshold"
+    ],
+    "title": "PortfolioAlertIn",
+    "type": "object"
+   },
+   "PortfolioAlertOut": {
+    "properties": {
+     "cooldown_hours": {
+      "title": "Cooldown Hours",
+      "type": "integer"
      },
      "created_at": {
       "format": "date-time",
@@ -4090,6 +5001,276 @@
      },
      "currency": {
       "title": "Currency",
+      "type": "string"
+     },
+     "expires_at": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Expires At"
+     },
+     "id": {
+      "format": "uuid",
+      "title": "Id",
+      "type": "string"
+     },
+     "instrument_id": {
+      "anyOf": [
+       {
+        "format": "uuid",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Instrument Id"
+     },
+     "kind": {
+      "title": "Kind",
+      "type": "string"
+     },
+     "last_checked_at": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Last Checked At"
+     },
+     "last_fired_at": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Last Fired At"
+     },
+     "last_value": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Last Value"
+     },
+     "portfolio": {
+      "title": "Portfolio",
+      "type": "string"
+     },
+     "portfolio_id": {
+      "format": "uuid",
+      "title": "Portfolio Id",
+      "type": "string"
+     },
+     "status": {
+      "title": "Status",
+      "type": "string"
+     },
+     "symbol": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Symbol"
+     },
+     "threshold": {
+      "title": "Threshold",
+      "type": "string"
+     },
+     "was_true": {
+      "title": "Was True",
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "id",
+     "created_at",
+     "portfolio_id",
+     "portfolio",
+     "currency",
+     "instrument_id",
+     "symbol",
+     "kind",
+     "threshold",
+     "cooldown_hours",
+     "status",
+     "was_true",
+     "last_value",
+     "last_checked_at",
+     "last_fired_at",
+     "expires_at"
+    ],
+    "title": "PortfolioAlertOut",
+    "type": "object"
+   },
+   "PortfolioAlertStatusIn": {
+    "additionalProperties": false,
+    "properties": {
+     "status": {
+      "enum": [
+       "active",
+       "paused"
+      ],
+      "title": "Status",
+      "type": "string"
+     }
+    },
+    "required": [
+     "status"
+    ],
+    "title": "PortfolioAlertStatusIn",
+    "type": "object"
+   },
+   "PortfolioIn": {
+    "additionalProperties": false,
+    "properties": {
+     "account": {
+      "$ref": "#/components/schemas/PortfolioAccountIn",
+      "default": {
+       "kind": "brokerage",
+       "name": "Main"
+      }
+     },
+     "benchmark_id": {
+      "anyOf": [
+       {
+        "format": "uuid",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Benchmark Id"
+     },
+     "cost_basis": {
+      "default": "fifo",
+      "enum": [
+       "fifo",
+       "average"
+      ],
+      "title": "Cost Basis",
+      "type": "string"
+     },
+     "currency": {
+      "default": "USD",
+      "pattern": "^[A-Z0-9]{2,10}$",
+      "title": "Currency",
+      "type": "string"
+     },
+     "description": {
+      "default": "",
+      "maxLength": 500,
+      "title": "Description",
+      "type": "string"
+     },
+     "name": {
+      "maxLength": 80,
+      "minLength": 1,
+      "title": "Name",
+      "type": "string"
+     },
+     "tags": {
+      "default": [],
+      "items": {
+       "maxLength": 40,
+       "minLength": 1,
+       "type": "string"
+      },
+      "maxItems": 20,
+      "title": "Tags",
+      "type": "array"
+     },
+     "track_cash": {
+      "default": true,
+      "title": "Track Cash",
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "name"
+    ],
+    "title": "PortfolioIn",
+    "type": "object"
+   },
+   "PortfolioOut": {
+    "properties": {
+     "accounts": {
+      "items": {
+       "$ref": "#/components/schemas/PortfolioAccountOut"
+      },
+      "title": "Accounts",
+      "type": "array"
+     },
+     "benchmark_id": {
+      "anyOf": [
+       {
+        "format": "uuid",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Benchmark Id"
+     },
+     "cash": {
+      "title": "Cash",
+      "type": "string"
+     },
+     "complete": {
+      "title": "Complete",
+      "type": "boolean"
+     },
+     "contributed": {
+      "title": "Contributed",
+      "type": "string"
+     },
+     "cost": {
+      "title": "Cost",
+      "type": "string"
+     },
+     "cost_basis": {
+      "title": "Cost Basis",
+      "type": "string"
+     },
+     "costs": {
+      "title": "Costs",
+      "type": "string"
+     },
+     "created_at": {
+      "format": "date-time",
+      "title": "Created At",
+      "type": "string"
+     },
+     "currency": {
+      "title": "Currency",
+      "type": "string"
+     },
+     "description": {
+      "title": "Description",
       "type": "string"
      },
      "holdings": {
@@ -4104,9 +5285,54 @@
       "title": "Id",
       "type": "string"
      },
+     "income": {
+      "title": "Income",
+      "type": "string"
+     },
+     "method": {
+      "title": "Method",
+      "type": "string"
+     },
+     "missing": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Missing",
+      "type": "array"
+     },
      "name": {
       "title": "Name",
       "type": "string"
+     },
+     "realised_pnl": {
+      "title": "Realised Pnl",
+      "type": "string"
+     },
+     "status": {
+      "title": "Status",
+      "type": "string"
+     },
+     "tags": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Tags",
+      "type": "array"
+     },
+     "total_pnl": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Total Pnl"
+     },
+     "track_cash": {
+      "title": "Track Cash",
+      "type": "boolean"
      },
      "unrealised_pnl": {
       "anyOf": [
@@ -4134,13 +5360,27 @@
     "required": [
      "id",
      "name",
+     "description",
      "currency",
-     "cash",
+     "cost_basis",
+     "track_cash",
+     "status",
+     "benchmark_id",
+     "tags",
+     "accounts",
      "created_at",
+     "cash",
      "value",
      "cost",
      "unrealised_pnl",
+     "realised_pnl",
+     "income",
+     "costs",
+     "contributed",
+     "total_pnl",
      "complete",
+     "missing",
+     "method",
      "holdings"
     ],
     "title": "PortfolioOut",
@@ -4149,24 +5389,56 @@
    "PortfolioPatch": {
     "additionalProperties": false,
     "properties": {
-     "cash": {
+     "benchmark_id": {
       "anyOf": [
        {
-        "anyOf": [
-         {
-          "type": "number"
-         },
-         {
-          "type": "string"
-         }
-        ],
-        "ge": 0
+        "format": "uuid",
+        "type": "string"
        },
        {
         "type": "null"
        }
       ],
-      "title": "Cash"
+      "title": "Benchmark Id"
+     },
+     "cost_basis": {
+      "anyOf": [
+       {
+        "enum": [
+         "fifo",
+         "average"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Cost Basis"
+     },
+     "currency": {
+      "anyOf": [
+       {
+        "pattern": "^[A-Z0-9]{2,10}$",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Currency"
+     },
+     "description": {
+      "anyOf": [
+       {
+        "maxLength": 500,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Description"
      },
      "name": {
       "anyOf": [
@@ -4180,68 +5452,52 @@
        }
       ],
       "title": "Name"
-     }
-    },
-    "title": "PortfolioPatch",
-    "type": "object"
-   },
-   "PositionIn": {
-    "additionalProperties": false,
-    "properties": {
-     "average_price": {
+     },
+     "status": {
       "anyOf": [
        {
-        "type": "number"
-       },
-       {
-        "type": "string"
-       }
-      ],
-      "gt": 0,
-      "title": "Average Price"
-     },
-     "instrument_id": {
-      "format": "uuid",
-      "title": "Instrument Id",
-      "type": "string"
-     },
-     "manual_price": {
-      "anyOf": [
-       {
-        "anyOf": [
-         {
-          "type": "number"
-         },
-         {
-          "type": "string"
-         }
+        "enum": [
+         "active",
+         "archived"
         ],
-        "gt": 0
+        "type": "string"
        },
        {
         "type": "null"
        }
       ],
-      "title": "Manual Price"
+      "title": "Status"
      },
-     "quantity": {
+     "tags": {
       "anyOf": [
        {
-        "type": "number"
+        "items": {
+         "maxLength": 40,
+         "minLength": 1,
+         "type": "string"
+        },
+        "maxItems": 20,
+        "type": "array"
        },
        {
-        "type": "string"
+        "type": "null"
        }
       ],
-      "title": "Quantity"
+      "title": "Tags"
+     },
+     "track_cash": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Track Cash"
      }
     },
-    "required": [
-     "instrument_id",
-     "quantity",
-     "average_price"
-    ],
-    "title": "PositionIn",
+    "title": "PortfolioPatch",
     "type": "object"
    },
    "PositionOut": {
@@ -5942,6 +7198,55 @@
     "title": "SourceOut",
     "type": "object"
    },
+   "StatementIn": {
+    "additionalProperties": false,
+    "properties": {
+     "account_id": {
+      "format": "uuid",
+      "title": "Account Id",
+      "type": "string"
+     },
+     "cash": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Cash"
+     },
+     "holdings": {
+      "additionalProperties": {
+       "anyOf": [
+        {
+         "type": "number"
+        },
+        {
+         "type": "string"
+        }
+       ],
+       "ge": 0
+      },
+      "default": {},
+      "maxProperties": 500,
+      "propertyNames": {
+       "format": "uuid"
+      },
+      "title": "Holdings",
+      "type": "object"
+     }
+    },
+    "required": [
+     "account_id"
+    ],
+    "title": "StatementIn",
+    "type": "object"
+   },
    "StatusIn": {
     "additionalProperties": false,
     "properties": {
@@ -7119,6 +8424,597 @@
     "title": "TradePatch",
     "type": "object"
    },
+   "TransactionIn": {
+    "additionalProperties": false,
+    "properties": {
+     "account_id": {
+      "anyOf": [
+       {
+        "format": "uuid",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Account Id"
+     },
+     "amount": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Amount"
+     },
+     "client_key": {
+      "anyOf": [
+       {
+        "format": "uuid",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Client Key"
+     },
+     "cost_fraction": {
+      "anyOf": [
+       {
+        "anyOf": [
+         {
+          "type": "number"
+         },
+         {
+          "type": "string"
+         }
+        ],
+        "ge": 0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Cost Fraction"
+     },
+     "currency": {
+      "anyOf": [
+       {
+        "pattern": "^[A-Z0-9]{2,10}$",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Currency"
+     },
+     "external_ref": {
+      "anyOf": [
+       {
+        "maxLength": 80,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "External Ref"
+     },
+     "fees": {
+      "anyOf": [
+       {
+        "anyOf": [
+         {
+          "type": "number"
+         },
+         {
+          "type": "string"
+         }
+        ],
+        "ge": 0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Fees"
+     },
+     "fx_rate": {
+      "anyOf": [
+       {
+        "anyOf": [
+         {
+          "type": "number"
+         },
+         {
+          "type": "string"
+         }
+        ],
+        "gt": 0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Fx Rate"
+     },
+     "instrument_id": {
+      "anyOf": [
+       {
+        "format": "uuid",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Instrument Id"
+     },
+     "notes": {
+      "default": "",
+      "maxLength": 1000,
+      "title": "Notes",
+      "type": "string"
+     },
+     "price": {
+      "anyOf": [
+       {
+        "anyOf": [
+         {
+          "type": "number"
+         },
+         {
+          "type": "string"
+         }
+        ],
+        "ge": 0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Price"
+     },
+     "quantity": {
+      "anyOf": [
+       {
+        "anyOf": [
+         {
+          "type": "number"
+         },
+         {
+          "type": "string"
+         }
+        ],
+        "ge": 0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Quantity"
+     },
+     "ratio": {
+      "anyOf": [
+       {
+        "anyOf": [
+         {
+          "type": "number"
+         },
+         {
+          "type": "string"
+         }
+        ],
+        "gt": 0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Ratio"
+     },
+     "related_instrument_id": {
+      "anyOf": [
+       {
+        "format": "uuid",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Related Instrument Id"
+     },
+     "settles_on": {
+      "anyOf": [
+       {
+        "format": "date",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Settles On"
+     },
+     "taxes": {
+      "anyOf": [
+       {
+        "anyOf": [
+         {
+          "type": "number"
+         },
+         {
+          "type": "string"
+         }
+        ],
+        "ge": 0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Taxes"
+     },
+     "traded_at": {
+      "format": "date-time",
+      "title": "Traded At",
+      "type": "string"
+     },
+     "type": {
+      "enum": [
+       "buy",
+       "sell",
+       "deposit",
+       "withdrawal",
+       "dividend",
+       "interest",
+       "fee",
+       "tax",
+       "split",
+       "stock_dividend",
+       "merger",
+       "spin_off",
+       "transfer_in",
+       "transfer_out",
+       "cash_adjustment"
+      ],
+      "title": "Type",
+      "type": "string"
+     }
+    },
+    "required": [
+     "type",
+     "traded_at"
+    ],
+    "title": "TransactionIn",
+    "type": "object"
+   },
+   "TransactionOut": {
+    "properties": {
+     "account_id": {
+      "format": "uuid",
+      "title": "Account Id",
+      "type": "string"
+     },
+     "amount": {
+      "title": "Amount",
+      "type": "string"
+     },
+     "cost_fraction": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Cost Fraction"
+     },
+     "created_at": {
+      "format": "date-time",
+      "title": "Created At",
+      "type": "string"
+     },
+     "currency": {
+      "title": "Currency",
+      "type": "string"
+     },
+     "external_ref": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "External Ref"
+     },
+     "fees": {
+      "title": "Fees",
+      "type": "string"
+     },
+     "fx_as_of": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Fx As Of"
+     },
+     "fx_rate": {
+      "title": "Fx Rate",
+      "type": "string"
+     },
+     "fx_source": {
+      "title": "Fx Source",
+      "type": "string"
+     },
+     "id": {
+      "format": "uuid",
+      "title": "Id",
+      "type": "string"
+     },
+     "import_batch_id": {
+      "anyOf": [
+       {
+        "format": "uuid",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Import Batch Id"
+     },
+     "instrument_id": {
+      "anyOf": [
+       {
+        "format": "uuid",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Instrument Id"
+     },
+     "notes": {
+      "title": "Notes",
+      "type": "string"
+     },
+     "price": {
+      "title": "Price",
+      "type": "string"
+     },
+     "quantity": {
+      "title": "Quantity",
+      "type": "string"
+     },
+     "ratio": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Ratio"
+     },
+     "related_instrument_id": {
+      "anyOf": [
+       {
+        "format": "uuid",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Related Instrument Id"
+     },
+     "related_symbol": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Related Symbol"
+     },
+     "replaces_id": {
+      "anyOf": [
+       {
+        "format": "uuid",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Replaces Id"
+     },
+     "settles_on": {
+      "anyOf": [
+       {
+        "format": "date",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Settles On"
+     },
+     "source": {
+      "title": "Source",
+      "type": "string"
+     },
+     "symbol": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Symbol"
+     },
+     "taxes": {
+      "title": "Taxes",
+      "type": "string"
+     },
+     "traded_at": {
+      "format": "date-time",
+      "title": "Traded At",
+      "type": "string"
+     },
+     "type": {
+      "title": "Type",
+      "type": "string"
+     },
+     "void_reason": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Void Reason"
+     },
+     "voided_at": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Voided At"
+     }
+    },
+    "required": [
+     "id",
+     "created_at",
+     "type",
+     "traded_at",
+     "account_id",
+     "instrument_id",
+     "symbol",
+     "related_instrument_id",
+     "related_symbol",
+     "quantity",
+     "price",
+     "amount",
+     "fees",
+     "taxes",
+     "ratio",
+     "cost_fraction",
+     "currency",
+     "fx_rate",
+     "fx_source",
+     "fx_as_of",
+     "settles_on",
+     "notes",
+     "external_ref",
+     "source",
+     "import_batch_id",
+     "replaces_id",
+     "voided_at",
+     "void_reason"
+    ],
+    "title": "TransactionOut",
+    "type": "object"
+   },
+   "TransactionUploadOut": {
+    "properties": {
+     "fields": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Fields",
+      "type": "array"
+     },
+     "filename": {
+      "title": "Filename",
+      "type": "string"
+     },
+     "header": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Header",
+      "type": "array"
+     },
+     "id": {
+      "format": "uuid",
+      "title": "Id",
+      "type": "string"
+     },
+     "mapping": {
+      "additionalProperties": {
+       "type": "string"
+      },
+      "title": "Mapping",
+      "type": "object"
+     },
+     "required": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Required",
+      "type": "array"
+     },
+     "rows": {
+      "title": "Rows",
+      "type": "integer"
+     },
+     "sample": {
+      "items": {
+       "items": {
+        "type": "string"
+       },
+       "type": "array"
+      },
+      "title": "Sample",
+      "type": "array"
+     }
+    },
+    "required": [
+     "id",
+     "filename",
+     "header",
+     "sample",
+     "rows",
+     "mapping",
+     "fields",
+     "required"
+    ],
+    "title": "TransactionUploadOut",
+    "type": "object"
+   },
    "TransferIn": {
     "additionalProperties": false,
     "properties": {
@@ -7250,6 +9146,18 @@
       ],
       "title": "Ai External Consent At"
      },
+     "ai_portfolio_consent_at": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Ai Portfolio Consent At"
+     },
      "base_currency": {
       "title": "Base Currency",
       "type": "string"
@@ -7284,6 +9192,32 @@
       "title": "Locale",
       "type": "string"
      },
+     "quiet_from": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Quiet From"
+     },
+     "quiet_to": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Quiet To"
+     },
+     "role": {
+      "title": "Role",
+      "type": "string"
+     },
      "timezone": {
       "title": "Timezone",
       "type": "string"
@@ -7299,6 +9233,10 @@
      "calendar",
      "experience",
      "ai_external_consent_at",
+     "ai_portfolio_consent_at",
+     "quiet_from",
+     "quiet_to",
+     "role",
      "created_at"
     ],
     "title": "UserOut",
@@ -7640,6 +9578,149 @@
     "title": "WeightsIn",
     "type": "object"
    },
+   "Widget": {
+    "additionalProperties": false,
+    "properties": {
+     "hidden": {
+      "default": false,
+      "title": "Hidden",
+      "type": "boolean"
+     },
+     "id": {
+      "pattern": "^[a-z0-9_-]{1,40}$",
+      "title": "Id",
+      "type": "string"
+     },
+     "kind": {
+      "enum": [
+       "summary",
+       "value_chart",
+       "performance",
+       "allocation",
+       "holdings",
+       "movers",
+       "portfolios",
+       "watchlist",
+       "markets",
+       "calendar",
+       "news",
+       "alerts",
+       "paper",
+       "journal",
+       "income",
+       "ai",
+       "risk"
+      ],
+      "title": "Kind",
+      "type": "string"
+     },
+     "width": {
+      "default": 1,
+      "maximum": 3.0,
+      "minimum": 1.0,
+      "title": "Width",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "id",
+     "kind"
+    ],
+    "title": "Widget",
+    "type": "object"
+   },
+   "backend__modules__alerts__router__EventOut": {
+    "properties": {
+     "alert_id": {
+      "anyOf": [
+       {
+        "format": "uuid",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Alert Id"
+     },
+     "created_at": {
+      "format": "date-time",
+      "title": "Created At",
+      "type": "string"
+     },
+     "emailed_at": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Emailed At"
+     },
+     "id": {
+      "format": "uuid",
+      "title": "Id",
+      "type": "string"
+     },
+     "instrument_id": {
+      "format": "uuid",
+      "title": "Instrument Id",
+      "type": "string"
+     },
+     "name": {
+      "title": "Name",
+      "type": "string"
+     },
+     "price": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Price"
+     },
+     "readings": {
+      "items": {},
+      "title": "Readings",
+      "type": "array"
+     },
+     "source_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Source Id"
+     },
+     "symbol": {
+      "title": "Symbol",
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "created_at",
+     "alert_id",
+     "instrument_id",
+     "name",
+     "symbol",
+     "price",
+     "readings",
+     "source_id",
+     "emailed_at"
+    ],
+    "title": "EventOut",
+    "type": "object"
+   },
    "backend__modules__alerts__service__Condition": {
     "additionalProperties": false,
     "properties": {
@@ -7698,6 +9779,87 @@
     "title": "SnapshotOut",
     "type": "object"
    },
+   "backend__modules__economic_calendar__router__EventOut": {
+    "properties": {
+     "category": {
+      "title": "Category",
+      "type": "string"
+     },
+     "country": {
+      "title": "Country",
+      "type": "string"
+     },
+     "currency": {
+      "title": "Currency",
+      "type": "string"
+     },
+     "id": {
+      "format": "uuid",
+      "title": "Id",
+      "type": "string"
+     },
+     "name": {
+      "title": "Name",
+      "type": "string"
+     },
+     "retrieved_at": {
+      "format": "date-time",
+      "title": "Retrieved At",
+      "type": "string"
+     },
+     "source_id": {
+      "title": "Source Id",
+      "type": "string"
+     },
+     "source_ts": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Source Ts"
+     },
+     "starts_at": {
+      "format": "date-time",
+      "title": "Starts At",
+      "type": "string"
+     },
+     "time_known": {
+      "title": "Time Known",
+      "type": "boolean"
+     },
+     "url": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Url"
+     }
+    },
+    "required": [
+     "id",
+     "name",
+     "category",
+     "country",
+     "currency",
+     "starts_at",
+     "time_known",
+     "url",
+     "source_id",
+     "source_ts",
+     "retrieved_at"
+    ],
+    "title": "EventOut",
+    "type": "object"
+   },
    "backend__modules__identity__router__ProfileIn": {
     "additionalProperties": false,
     "properties": {
@@ -7711,6 +9873,17 @@
        }
       ],
       "title": "Ai External Consent"
+     },
+     "ai_portfolio_consent": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Ai Portfolio Consent"
      },
      "base_currency": {
       "anyOf": [
@@ -7782,6 +9955,32 @@
        }
       ],
       "title": "Locale"
+     },
+     "quiet_from": {
+      "anyOf": [
+       {
+        "maximum": 23.0,
+        "minimum": 0.0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Quiet From"
+     },
+     "quiet_to": {
+      "anyOf": [
+       {
+        "maximum": 23.0,
+        "minimum": 0.0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Quiet To"
      },
      "timezone": {
       "anyOf": [
@@ -8187,11 +10386,384 @@
   }
  },
  "info": {
-  "title": "Wanger Trading API",
+  "title": "Wanger Finance API",
   "version": "0.1.0"
  },
  "openapi": "3.1.0",
  "paths": {
+  "/api/v1/admin/audit": {
+   "get": {
+    "operationId": "admin_audit_api_v1_admin_audit_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "action",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "maxLength": 60,
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Action"
+      }
+     },
+     {
+      "in": "query",
+      "name": "limit",
+      "required": false,
+      "schema": {
+       "default": 50,
+       "maximum": 200,
+       "minimum": 1,
+       "title": "Limit",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "query",
+      "name": "offset",
+      "required": false,
+      "schema": {
+       "default": 0,
+       "minimum": 0,
+       "title": "Offset",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Page_AdminAuditOut_"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Admin Audit",
+    "tags": [
+     "administration"
+    ]
+   }
+  },
+  "/api/v1/admin/health": {
+   "get": {
+    "description": "Sources, publishers, workers, the queue and how much is stored.",
+    "operationId": "admin_health_api_v1_admin_health_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Admin Health Api V1 Admin Health Get",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Admin Health",
+    "tags": [
+     "administration"
+    ]
+   }
+  },
+  "/api/v1/admin/jobs": {
+   "get": {
+    "operationId": "admin_jobs_api_v1_admin_jobs_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "status",
+      "required": false,
+      "schema": {
+       "default": "failed",
+       "enum": [
+        "queued",
+        "running",
+        "succeeded",
+        "failed"
+       ],
+       "title": "Status",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/JobOut"
+         },
+         "title": "Response Admin Jobs Api V1 Admin Jobs Get",
+         "type": "array"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Admin Jobs",
+    "tags": [
+     "administration"
+    ]
+   }
+  },
+  "/api/v1/admin/jobs/{job_id}/retry": {
+   "post": {
+    "operationId": "admin_retry_job_api_v1_admin_jobs__job_id__retry_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "job_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Job Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Ok"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Admin Retry Job",
+    "tags": [
+     "administration"
+    ]
+   }
+  },
+  "/api/v1/admin/users": {
+   "get": {
+    "operationId": "admin_users_api_v1_admin_users_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "q",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "maxLength": 100,
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Q"
+      }
+     },
+     {
+      "in": "query",
+      "name": "limit",
+      "required": false,
+      "schema": {
+       "default": 25,
+       "maximum": 100,
+       "minimum": 1,
+       "title": "Limit",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "query",
+      "name": "offset",
+      "required": false,
+      "schema": {
+       "default": 0,
+       "minimum": 0,
+       "title": "Offset",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Page_AdminUserOut_"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Admin Users",
+    "tags": [
+     "administration"
+    ]
+   }
+  },
+  "/api/v1/admin/users/{user_id}/active": {
+   "put": {
+    "description": "Locks or unlocks an account. Locking ends all its sessions. Its data stays.",
+    "operationId": "admin_set_active_api_v1_admin_users__user_id__active_put",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "user_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "User Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ActiveIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/AdminUserOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Admin Set Active",
+    "tags": [
+     "administration"
+    ]
+   }
+  },
+  "/api/v1/admin/users/{user_id}/plan": {
+   "put": {
+    "operationId": "admin_set_plan_api_v1_admin_users__user_id__plan_put",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "user_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "User Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/PlanIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/AdminUserOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Admin Set Plan",
+    "tags": [
+     "administration"
+    ]
+   }
+  },
   "/api/v1/alerts": {
    "get": {
     "operationId": "list_alerts_api_v1_alerts_get",
@@ -9345,6 +11917,180 @@
     ]
    }
   },
+  "/api/v1/calculators": {
+   "get": {
+    "description": "Fields, formula and a worked example of each calculator.",
+    "operationId": "list_calculators_api_v1_calculators_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "additionalProperties": true,
+          "type": "object"
+         },
+         "title": "Response List Calculators Api V1 Calculators Get",
+         "type": "array"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "List Calculators",
+    "tags": [
+     "calculators"
+    ]
+   }
+  },
+  "/api/v1/calculators/{name}": {
+   "post": {
+    "operationId": "run_calculator_api_v1_calculators__name__post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "name",
+      "required": true,
+      "schema": {
+       "title": "Name",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/CalculateIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Run Calculator Api V1 Calculators  Name  Post",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Run Calculator",
+    "tags": [
+     "calculators"
+    ]
+   }
+  },
+  "/api/v1/calendar": {
+   "get": {
+    "description": "Scheduled releases and meetings as the publishers announce them. No forecasts: none is licensed.",
+    "operationId": "list_events_api_v1_calendar_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "start",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "format": "date",
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Start"
+      }
+     },
+     {
+      "in": "query",
+      "name": "end",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "format": "date",
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "End"
+      }
+     },
+     {
+      "in": "query",
+      "name": "category",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "enum": [
+          "monetary_policy",
+          "statistics",
+          "speech"
+         ],
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Category"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/backend__modules__economic_calendar__router__EventOut"
+         },
+         "title": "Response List Events Api V1 Calendar Get",
+         "type": "array"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "List Events",
+    "tags": [
+     "calendar"
+    ]
+   }
+  },
   "/api/v1/charts/drawings/item/{drawing_id}": {
    "delete": {
     "operationId": "erase_api_v1_charts_drawings_item__drawing_id__delete",
@@ -9692,6 +12438,164 @@
     "summary": "Update Layout",
     "tags": [
      "charts"
+    ]
+   }
+  },
+  "/api/v1/dashboards": {
+   "get": {
+    "operationId": "list_dashboards_api_v1_dashboards_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/DashboardOut"
+         },
+         "title": "Response List Dashboards Api V1 Dashboards Get",
+         "type": "array"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "List Dashboards",
+    "tags": [
+     "dashboards"
+    ]
+   },
+   "post": {
+    "operationId": "create_dashboard_api_v1_dashboards_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/DashboardIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/DashboardOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Create Dashboard",
+    "tags": [
+     "dashboards"
+    ]
+   }
+  },
+  "/api/v1/dashboards/{dashboard_id}": {
+   "delete": {
+    "operationId": "delete_dashboard_api_v1_dashboards__dashboard_id__delete",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "dashboard_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Dashboard Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Ok"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Delete Dashboard",
+    "tags": [
+     "dashboards"
+    ]
+   },
+   "put": {
+    "operationId": "save_dashboard_api_v1_dashboards__dashboard_id__put",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "dashboard_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Dashboard Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/DashboardIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/DashboardOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Save Dashboard",
+    "tags": [
+     "dashboards"
     ]
    }
   },
@@ -10419,6 +13323,92 @@
     ]
    }
   },
+  "/api/v1/exports": {
+   "post": {
+    "description": "The report as a file. It is made on request and not kept on the server.",
+    "operationId": "export_api_v1_exports_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ExportIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Export",
+    "tags": [
+     "exports"
+    ]
+   }
+  },
+  "/api/v1/fundamentals/{instrument_id}": {
+   "get": {
+    "description": "Figures from filings with the SEC. ``status`` says why there are none for other instruments.",
+    "operationId": "fundamentals_api_v1_fundamentals__instrument_id__get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "instrument_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Instrument Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Fundamentals Api V1 Fundamentals  Instrument Id  Get",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Fundamentals",
+    "tags": [
+     "fundamentals"
+    ]
+   }
+  },
   "/api/v1/instruments": {
    "get": {
     "operationId": "list_instruments_api_v1_instruments_get",
@@ -10454,7 +13444,11 @@
           "etf",
           "index",
           "commodity",
-          "future"
+          "future",
+          "fund",
+          "bond",
+          "government",
+          "other"
          ],
          "type": "string"
         },
@@ -10616,6 +13610,58 @@
      }
     },
     "summary": "Get Instrument",
+    "tags": [
+     "instruments"
+    ]
+   },
+   "patch": {
+    "description": "Only an instrument of one's own: shared ones look the same to everybody.",
+    "operationId": "classify_instrument_api_v1_instruments__instrument_id__patch",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "instrument_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Instrument Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ClassifyIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/InstrumentOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Classify Instrument",
     "tags": [
      "instruments"
     ]
@@ -12705,6 +15751,118 @@
     ]
    }
   },
+  "/api/v1/news": {
+   "get": {
+    "description": "Headlines of official publishers. The text itself is read at the publisher.",
+    "operationId": "list_news_api_v1_news_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "q",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "maxLength": 60,
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Q"
+      }
+     },
+     {
+      "in": "query",
+      "name": "topic",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "enum": [
+          "monetary_policy",
+          "regulation",
+          "enforcement"
+         ],
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Topic"
+      }
+     },
+     {
+      "in": "query",
+      "name": "source_id",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "maxLength": 30,
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Source Id"
+      }
+     },
+     {
+      "in": "query",
+      "name": "limit",
+      "required": false,
+      "schema": {
+       "default": 30,
+       "maximum": 100,
+       "minimum": 1,
+       "title": "Limit",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "query",
+      "name": "offset",
+      "required": false,
+      "schema": {
+       "default": 0,
+       "minimum": 0,
+       "title": "Offset",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Page_NewsOut_"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "List News",
+    "tags": [
+     "news"
+    ]
+   }
+  },
   "/api/v1/notifications": {
    "get": {
     "operationId": "list_notifications_api_v1_notifications_get",
@@ -13823,9 +16981,203 @@
     ]
    }
   },
+  "/api/v1/plans": {
+   "get": {
+    "description": "Plans with the limits that are enforced. Paying is not possible yet, and the answer says so.",
+    "operationId": "plans_api_v1_plans_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Plans Api V1 Plans Get",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Plans",
+    "tags": [
+     "plans"
+    ]
+   }
+  },
+  "/api/v1/portfolio-alerts": {
+   "get": {
+    "operationId": "list_portfolio_alerts_api_v1_portfolio_alerts_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/PortfolioAlertOut"
+         },
+         "title": "Response List Portfolio Alerts Api V1 Portfolio Alerts Get",
+         "type": "array"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "List Portfolio Alerts",
+    "tags": [
+     "alerts"
+    ]
+   },
+   "post": {
+    "operationId": "create_portfolio_alert_api_v1_portfolio_alerts_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/PortfolioAlertIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/PortfolioAlertOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Create Portfolio Alert",
+    "tags": [
+     "alerts"
+    ]
+   }
+  },
+  "/api/v1/portfolio-alerts/{alert_id}": {
+   "delete": {
+    "operationId": "delete_portfolio_alert_api_v1_portfolio_alerts__alert_id__delete",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "alert_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Alert Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Ok"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Delete Portfolio Alert",
+    "tags": [
+     "alerts"
+    ]
+   },
+   "patch": {
+    "operationId": "set_portfolio_alert_api_v1_portfolio_alerts__alert_id__patch",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "alert_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Alert Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/PortfolioAlertStatusIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/PortfolioAlertOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Set Portfolio Alert",
+    "tags": [
+     "alerts"
+    ]
+   }
+  },
   "/api/v1/portfolios": {
    "get": {
     "operationId": "list_portfolios_api_v1_portfolios_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "archived",
+      "required": false,
+      "schema": {
+       "default": false,
+       "title": "Archived",
+       "type": "boolean"
+      }
+     }
+    ],
     "responses": {
      "200": {
       "content": {
@@ -13840,6 +17192,16 @@
        }
       },
       "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
      }
     },
     "summary": "List Portfolios",
@@ -13889,6 +17251,7 @@
   },
   "/api/v1/portfolios/{portfolio_id}": {
    "delete": {
+    "description": "Removes the portfolio with all its transactions. Archiving keeps them.",
     "operationId": "delete_portfolio_api_v1_portfolios__portfolio_id__delete",
     "parameters": [
      {
@@ -14022,8 +17385,176 @@
     ]
    }
   },
+  "/api/v1/portfolios/{portfolio_id}/accounts": {
+   "post": {
+    "operationId": "create_account_api_v1_portfolios__portfolio_id__accounts_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "portfolio_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Portfolio Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/PortfolioAccountIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/PortfolioAccountOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Create Account",
+    "tags": [
+     "portfolio"
+    ]
+   }
+  },
+  "/api/v1/portfolios/{portfolio_id}/accounts/{account_id}": {
+   "delete": {
+    "operationId": "delete_account_api_v1_portfolios__portfolio_id__accounts__account_id__delete",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "portfolio_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Portfolio Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "account_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Account Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Ok"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Delete Account",
+    "tags": [
+     "portfolio"
+    ]
+   },
+   "put": {
+    "operationId": "update_account_api_v1_portfolios__portfolio_id__accounts__account_id__put",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "portfolio_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Portfolio Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "account_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Account Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/PortfolioAccountIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/PortfolioAccountOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Update Account",
+    "tags": [
+     "portfolio"
+    ]
+   }
+  },
   "/api/v1/portfolios/{portfolio_id}/analysis": {
    "get": {
+    "description": "Where the money is now: allocation, concentration, correlation and income.",
     "operationId": "analysis_api_v1_portfolios__portfolio_id__analysis_get",
     "parameters": [
      {
@@ -14079,10 +17610,546 @@
     ]
    }
   },
-  "/api/v1/portfolios/{portfolio_id}/positions": {
+  "/api/v1/portfolios/{portfolio_id}/checks": {
+   "get": {
+    "operationId": "checks_api_v1_portfolios__portfolio_id__checks_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "portfolio_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Portfolio Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Checks Api V1 Portfolios  Portfolio Id  Checks Get",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Checks",
+    "tags": [
+     "portfolio"
+    ]
+   }
+  },
+  "/api/v1/portfolios/{portfolio_id}/imports": {
+   "get": {
+    "operationId": "list_batches_api_v1_portfolios__portfolio_id__imports_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "portfolio_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Portfolio Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/BatchOut"
+         },
+         "title": "Response List Batches Api V1 Portfolios  Portfolio Id  Imports Get",
+         "type": "array"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "List Batches",
+    "tags": [
+     "portfolio"
+    ]
+   },
+   "post": {
+    "operationId": "upload_api_v1_portfolios__portfolio_id__imports_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "portfolio_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Portfolio Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "multipart/form-data": {
+       "schema": {
+        "$ref": "#/components/schemas/Body_upload_api_v1_portfolios__portfolio_id__imports_post"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/TransactionUploadOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Upload",
+    "tags": [
+     "portfolio"
+    ]
+   }
+  },
+  "/api/v1/portfolios/{portfolio_id}/imports/{batch_id}/commit": {
+   "post": {
+    "operationId": "commit_import_api_v1_portfolios__portfolio_id__imports__batch_id__commit_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "portfolio_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Portfolio Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "batch_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Batch Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ImportOptions"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Commit Import Api V1 Portfolios  Portfolio Id  Imports  Batch Id  Commit Post",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Commit Import",
+    "tags": [
+     "portfolio"
+    ]
+   }
+  },
+  "/api/v1/portfolios/{portfolio_id}/imports/{batch_id}/preview": {
+   "post": {
+    "description": "Errors, duplicates, and the exact effect on cash and holdings. Nothing is stored.",
+    "operationId": "preview_import_api_v1_portfolios__portfolio_id__imports__batch_id__preview_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "portfolio_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Portfolio Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "batch_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Batch Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ImportOptions"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Preview Import Api V1 Portfolios  Portfolio Id  Imports  Batch Id  Preview Post",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Preview Import",
+    "tags": [
+     "portfolio"
+    ]
+   }
+  },
+  "/api/v1/portfolios/{portfolio_id}/imports/{batch_id}/rollback": {
+   "post": {
+    "operationId": "rollback_import_api_v1_portfolios__portfolio_id__imports__batch_id__rollback_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "portfolio_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Portfolio Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "batch_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Batch Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": {
+          "type": "integer"
+         },
+         "title": "Response Rollback Import Api V1 Portfolios  Portfolio Id  Imports  Batch Id  Rollback Post",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Rollback Import",
+    "tags": [
+     "portfolio"
+    ]
+   }
+  },
+  "/api/v1/portfolios/{portfolio_id}/lots": {
+   "get": {
+    "description": "Open lots, and every closed one with its result. The basis of each figure on the holdings page.",
+    "operationId": "lots_api_v1_portfolios__portfolio_id__lots_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "portfolio_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Portfolio Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Lots Api V1 Portfolios  Portfolio Id  Lots Get",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Lots",
+    "tags": [
+     "portfolio"
+    ]
+   }
+  },
+  "/api/v1/portfolios/{portfolio_id}/performance": {
+   "get": {
+    "description": "Time-weighted and money-weighted return, risk, and a comparison. Method: docs/PORTFOLIO_METHODOLOGY.md.",
+    "operationId": "performance_api_v1_portfolios__portfolio_id__performance_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "portfolio_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Portfolio Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "period",
+      "required": false,
+      "schema": {
+       "default": "all",
+       "enum": [
+        "1d",
+        "1w",
+        "1m",
+        "3m",
+        "6m",
+        "ytd",
+        "1y",
+        "3y",
+        "5y",
+        "all"
+       ],
+       "title": "Period",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "start",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "format": "date",
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Start"
+      }
+     },
+     {
+      "in": "query",
+      "name": "benchmark_id",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "format": "uuid",
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Benchmark Id"
+      }
+     },
+     {
+      "in": "query",
+      "name": "risk_free",
+      "required": false,
+      "schema": {
+       "default": 0.0,
+       "maximum": 0.5,
+       "minimum": 0,
+       "title": "Risk Free",
+       "type": "number"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Performance Api V1 Portfolios  Portfolio Id  Performance Get",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Performance",
+    "tags": [
+     "portfolio"
+    ]
+   }
+  },
+  "/api/v1/portfolios/{portfolio_id}/prices": {
+   "get": {
+    "description": "Prices the user entered for instruments of this portfolio.",
+    "operationId": "list_prices_api_v1_portfolios__portfolio_id__prices_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "portfolio_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Portfolio Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/ManualPriceOut"
+         },
+         "title": "Response List Prices Api V1 Portfolios  Portfolio Id  Prices Get",
+         "type": "array"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "List Prices",
+    "tags": [
+     "portfolio"
+    ]
+   },
    "put": {
-    "description": "Create or replace the holding of one instrument.",
-    "operationId": "put_position_api_v1_portfolios__portfolio_id__positions_put",
+    "operationId": "put_price_api_v1_portfolios__portfolio_id__prices_put",
     "parameters": [
      {
       "in": "path",
@@ -14099,7 +18166,7 @@
      "content": {
       "application/json": {
        "schema": {
-        "$ref": "#/components/schemas/PositionIn"
+        "$ref": "#/components/schemas/ManualPriceIn"
        }
       }
      },
@@ -14110,7 +18177,7 @@
       "content": {
        "application/json": {
         "schema": {
-         "$ref": "#/components/schemas/PortfolioOut"
+         "$ref": "#/components/schemas/ManualPriceOut"
         }
        }
       },
@@ -14127,15 +18194,15 @@
       "description": "Validation Error"
      }
     },
-    "summary": "Put Position",
+    "summary": "Put Price",
     "tags": [
      "portfolio"
     ]
    }
   },
-  "/api/v1/portfolios/{portfolio_id}/positions/{position_id}": {
+  "/api/v1/portfolios/{portfolio_id}/prices/{instrument_id}/{day}": {
    "delete": {
-    "operationId": "delete_position_api_v1_portfolios__portfolio_id__positions__position_id__delete",
+    "operationId": "delete_price_api_v1_portfolios__portfolio_id__prices__instrument_id___day__delete",
     "parameters": [
      {
       "in": "path",
@@ -14149,11 +18216,21 @@
      },
      {
       "in": "path",
-      "name": "position_id",
+      "name": "instrument_id",
       "required": true,
       "schema": {
        "format": "uuid",
-       "title": "Position Id",
+       "title": "Instrument Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "day",
+      "required": true,
+      "schema": {
+       "format": "date",
+       "title": "Day",
        "type": "string"
       }
      }
@@ -14163,7 +18240,7 @@
       "content": {
        "application/json": {
         "schema": {
-         "$ref": "#/components/schemas/PortfolioOut"
+         "$ref": "#/components/schemas/Ok"
         }
        }
       },
@@ -14180,7 +18257,7 @@
       "description": "Validation Error"
      }
     },
-    "summary": "Delete Position",
+    "summary": "Delete Price",
     "tags": [
      "portfolio"
     ]
@@ -14237,6 +18314,422 @@
      }
     },
     "summary": "Rebalance",
+    "tags": [
+     "portfolio"
+    ]
+   }
+  },
+  "/api/v1/portfolios/{portfolio_id}/reconcile": {
+   "post": {
+    "description": "Compares with a broker's statement. Nothing is changed.",
+    "operationId": "reconcile_statement_api_v1_portfolios__portfolio_id__reconcile_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "portfolio_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Portfolio Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/StatementIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Reconcile Statement Api V1 Portfolios  Portfolio Id  Reconcile Post",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Reconcile Statement",
+    "tags": [
+     "portfolio"
+    ]
+   }
+  },
+  "/api/v1/portfolios/{portfolio_id}/transactions": {
+   "get": {
+    "operationId": "list_transactions_api_v1_portfolios__portfolio_id__transactions_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "portfolio_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Portfolio Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "type",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "enum": [
+          "buy",
+          "sell",
+          "deposit",
+          "withdrawal",
+          "dividend",
+          "interest",
+          "fee",
+          "tax",
+          "split",
+          "stock_dividend",
+          "merger",
+          "spin_off",
+          "transfer_in",
+          "transfer_out",
+          "cash_adjustment"
+         ],
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Type"
+      }
+     },
+     {
+      "in": "query",
+      "name": "instrument_id",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "format": "uuid",
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Instrument Id"
+      }
+     },
+     {
+      "in": "query",
+      "name": "account_id",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "format": "uuid",
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Account Id"
+      }
+     },
+     {
+      "in": "query",
+      "name": "start",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "format": "date",
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Start"
+      }
+     },
+     {
+      "in": "query",
+      "name": "end",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "format": "date",
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "End"
+      }
+     },
+     {
+      "in": "query",
+      "name": "q",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "maxLength": 60,
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Q"
+      }
+     },
+     {
+      "in": "query",
+      "name": "voided",
+      "required": false,
+      "schema": {
+       "default": false,
+       "title": "Voided",
+       "type": "boolean"
+      }
+     },
+     {
+      "in": "query",
+      "name": "limit",
+      "required": false,
+      "schema": {
+       "default": 50,
+       "maximum": 200,
+       "minimum": 1,
+       "title": "Limit",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "query",
+      "name": "offset",
+      "required": false,
+      "schema": {
+       "default": 0,
+       "minimum": 0,
+       "title": "Offset",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Page_TransactionOut_"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "List Transactions",
+    "tags": [
+     "portfolio"
+    ]
+   },
+   "post": {
+    "operationId": "add_transaction_api_v1_portfolios__portfolio_id__transactions_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "portfolio_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Portfolio Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/TransactionIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/TransactionOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Add Transaction",
+    "tags": [
+     "portfolio"
+    ]
+   }
+  },
+  "/api/v1/portfolios/{portfolio_id}/transactions/{transaction_id}": {
+   "delete": {
+    "operationId": "void_transaction_api_v1_portfolios__portfolio_id__transactions__transaction_id__delete",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "portfolio_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Portfolio Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "transaction_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Transaction Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Ok"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Void Transaction",
+    "tags": [
+     "portfolio"
+    ]
+   },
+   "put": {
+    "description": "The old row stays in the history as void; the corrected one takes its place.",
+    "operationId": "correct_transaction_api_v1_portfolios__portfolio_id__transactions__transaction_id__put",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "portfolio_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Portfolio Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "transaction_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Transaction Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/TransactionIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/TransactionOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Correct Transaction",
     "tags": [
      "portfolio"
     ]
@@ -16283,6 +20776,180 @@
     "summary": "Set Items",
     "tags": [
      "watchlists"
+    ]
+   }
+  },
+  "/api/v1/wealth": {
+   "get": {
+    "description": "Today's value of all active portfolios in one currency, with what moved.",
+    "operationId": "wealth_api_v1_wealth_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "currency",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "pattern": "^[A-Z0-9]{2,10}$",
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Currency"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Wealth Api V1 Wealth Get",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Wealth",
+    "tags": [
+     "portfolio"
+    ]
+   }
+  },
+  "/api/v1/wealth/performance": {
+   "get": {
+    "description": "All active portfolios as one, in one currency.",
+    "operationId": "wealth_performance_api_v1_wealth_performance_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "period",
+      "required": false,
+      "schema": {
+       "default": "all",
+       "enum": [
+        "1d",
+        "1w",
+        "1m",
+        "3m",
+        "6m",
+        "ytd",
+        "1y",
+        "3y",
+        "5y",
+        "all"
+       ],
+       "title": "Period",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "start",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "format": "date",
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Start"
+      }
+     },
+     {
+      "in": "query",
+      "name": "currency",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "pattern": "^[A-Z0-9]{2,10}$",
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Currency"
+      }
+     },
+     {
+      "in": "query",
+      "name": "benchmark_id",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "format": "uuid",
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Benchmark Id"
+      }
+     },
+     {
+      "in": "query",
+      "name": "risk_free",
+      "required": false,
+      "schema": {
+       "default": 0.0,
+       "maximum": 0.5,
+       "minimum": 0,
+       "title": "Risk Free",
+       "type": "number"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Wealth Performance Api V1 Wealth Performance Get",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Wealth Performance",
+    "tags": [
+     "portfolio"
     ]
    }
   },

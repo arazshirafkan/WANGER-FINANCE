@@ -82,6 +82,7 @@ def status(user: User) -> dict[str, Any]:
         "model": model.name if model else None,
         "is_local": model.is_local if model else None,
         "consent": user.ai_external_consent_at is not None,
+        "portfolio_consent": user.ai_portfolio_consent_at is not None,
         "llm_usable": model is not None and (model.is_local or user.ai_external_consent_at is not None),
         "rule_engine": RULE_ENGINE,
         "workflows": tools.WORKFLOWS,
@@ -174,6 +175,8 @@ def research(
             notice = "ai_not_configured"
         elif not model.is_local and user.ai_external_consent_at is None:
             notice = "consent_required"
+        elif not model.is_local and sheet.private and user.ai_portfolio_consent_at is None:
+            notice = "portfolio_consent_required"
         elif not sheet.facts:
             notice = "no_facts"
         else:

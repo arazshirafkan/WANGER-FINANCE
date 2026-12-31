@@ -65,6 +65,10 @@ class UserOut(Out):
     calendar: str
     experience: str
     ai_external_consent_at: datetime | None
+    ai_portfolio_consent_at: datetime | None
+    quiet_from: int | None
+    quiet_to: int | None
+    role: str
     created_at: datetime
 
 
@@ -125,6 +129,10 @@ class ProfileIn(In):
     calendar: Literal["gregorian", "persian"] | None = None
     experience: Literal["beginner", "intermediate", "professional"] | None = None
     ai_external_consent: bool | None = None
+    ai_portfolio_consent: bool | None = None
+    # Local hours. Both or neither; equal hours switch quiet time off.
+    quiet_from: int | None = Field(default=None, ge=0, le=23)
+    quiet_to: int | None = Field(default=None, ge=0, le=23)
 
     @field_validator("timezone")
     @classmethod
@@ -295,10 +303,16 @@ def oidc_callback(
 @me_router.patch("")
 def update_profile(body: ProfileIn, user: CurrentUser, db: Db) -> UserOut:
     changes = body.model_dump(exclude_none=True)
-    consent = changes.pop("ai_external_consent", None)
-    if consent is not None:
-        user.ai_external_consent_at = utcnow() if consent else None
-        audit(db, user.id, "user.ai_consent", "user", user.id, granted=consent)
+    for key in ("ai_external_consent", "ai_portfolio_consent"):
+        consent = changes.pop(key, None)
+        if consent is not None:
+            setattr(user, f"{key}_at", utcnow() if consent else None)
+            audit(db, user.id, "user.ai_consent", "user", user.id, granted=consent, scope=key)
+    quiet = changes.pop("quiet_from", None), changes.pop("quiet_to", None)
+    if (quiet[0] is None) != (quiet[1] is None):
+        raise ValidationError("required", "give both hours", field="quiet_to")
+    if quiet[0] is not None:
+        user.quiet_from, user.quiet_to = quiet if quiet[0] != quiet[1] else (None, None)
     rebase = "base_currency" in changes and changes["base_currency"] != user.base_currency
     for key, value in changes.items():
         setattr(user, key, value)
