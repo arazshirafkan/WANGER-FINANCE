@@ -71,3 +71,30 @@ WEBP_WITH_EXIF = base64.b64decode(
     "vJdjoAAARVhJRlIAAABNTQAqAAAACAADAQ8AAgAAAA0AAAAyARIAAwAAAAEABgAAiCUABAAAAAEAAABAAAAAAFNlY3JldENh"
     "bWVyYQAAAAEAAQACAAAAAk4AAAAAAAAA"
 )
+
+
+def folio(api, *holdings, cash="0", price="100", **settings):
+    """A portfolio that bought each holding at one price and has ``cash`` left."""
+    import uuid
+    from datetime import UTC, datetime, timedelta
+    from decimal import Decimal
+
+    p = api.post("/portfolios", {"name": f"P{uuid.uuid4().hex[:8]}", "currency": "USD", **settings})
+    at = (datetime.now(UTC) - timedelta(days=30)).isoformat()
+    paid = sum((Decimal(q) * Decimal(price) for _, q in holdings), Decimal(cash))
+    if paid:
+        book(api, p, "deposit", amount=str(paid), traded_at=at)
+    for symbol, quantity in holdings:
+        book(api, p, "buy", symbol, quantity=quantity, price=price, traded_at=at, fx_rate="1")
+    return api.get(f"/portfolios/{p['id']}")
+
+
+def book(api, p, kind, symbol=None, expect=201, **fields):
+    from datetime import UTC, datetime
+
+    body = {"type": kind, "traded_at": datetime.now(UTC).isoformat(), **fields}
+    if symbol:
+        body["instrument_id"] = symbol if len(symbol) == 36 else api.instrument(symbol)
+    if (related := body.pop("related", None)) is not None:
+        body["related_instrument_id"] = related
+    return api.post(f"/portfolios/{p['id']}/transactions", body, expect)

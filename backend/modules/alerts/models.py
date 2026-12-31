@@ -54,3 +54,30 @@ class AlertEvent(IdMixin, Base):
     readings: Mapped[list[Any]] = mapped_column(JSONB)
     source_id: Mapped[str | None] = mapped_column(String(30))
     emailed_at: Mapped[datetime | None]
+
+
+class PortfolioAlert(IdMixin, Base):
+    """A limit on a portfolio's value, fall or weight. Fires when it becomes true, then rests for the cool-down."""
+
+    __tablename__ = "portfolio_alerts"
+    __table_args__ = (
+        CheckConstraint(
+            "kind IN ('value_above','value_below','drawdown_above','weight_above','cash_below')", name="kind"
+        ),
+        CheckConstraint("status IN ('active','paused')", name="status"),
+        CheckConstraint("cooldown_hours BETWEEN 1 AND 720", name="cooldown"),
+    )
+    user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    portfolio_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("portfolios.id", ondelete="CASCADE"), index=True
+    )
+    instrument_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("instruments.id", ondelete="CASCADE"))
+    kind: Mapped[str] = mapped_column(String(20))
+    threshold: Mapped[Money]
+    cooldown_hours: Mapped[int] = mapped_column(default=24)
+    status: Mapped[str] = mapped_column(String(10), default="active")
+    was_true: Mapped[bool] = mapped_column(default=False)
+    last_value: Mapped[Money | None]
+    last_checked_at: Mapped[datetime | None]
+    last_fired_at: Mapped[datetime | None]
+    expires_at: Mapped[datetime | None]

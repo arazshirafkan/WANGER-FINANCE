@@ -132,6 +132,10 @@ class FixtureFx:
             raise ProviderError("fixture has no rate")
         return on, Decimal(repr(FX[base])) / Decimal(repr(FX[quote]))
 
+    def get_rates(self, base: str, quote: str, start: date, end: date) -> dict[date, Decimal]:
+        days = (start + timedelta(days=i) for i in range((end - start).days + 1))
+        return {d: self.get_rate(base, quote, d)[1] for d in days if d.weekday() < 5}
+
 
 def fixture_providers():
     return {

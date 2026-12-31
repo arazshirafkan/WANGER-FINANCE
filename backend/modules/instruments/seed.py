@@ -11,9 +11,21 @@ from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
 from backend.adapters.registry import KNOWN
-from backend.modules.instruments.models import Asset, Exchange, Instrument, InstrumentSpecRow
+from backend.modules.instruments.models import (
+    Asset,
+    Exchange,
+    Instrument,
+    InstrumentIdentifier,
+    InstrumentSpecRow,
+)
 from backend.modules.market_data.models import DataSource
 
+OFFICIAL = {
+    "federal_reserve": "Federal Reserve Board",
+    "ecb_press": "European Central Bank press office",
+    "sec": "US Securities and Exchange Commission",
+    "bea": "US Bureau of Economic Analysis",
+}
 VERIFIED = datetime(2026, 12, 25, tzinfo=UTC)
 
 EXCHANGES = [
@@ -34,6 +46,13 @@ ASSETS = [
     ("CAD", "Canadian dollar", "fiat"), ("AUD", "Australian dollar", "fiat"),
 ]  # fmt: skip
 SAT = "0.00000001"
+# Public facts about the seeded companies: country of the issuer, SIC division and number used by the SEC.
+# The industry is the SEC's own SIC wording, because GICS may not be redistributed without a licence.
+COMPANIES = {
+    "AAPL": ("US", "manufacturing", "Electronic computers", "0000320193"),
+    "MSFT": ("US", "services", "Prepackaged software", "0000789019"),
+    "NVDA": ("US", "manufacturing", "Semiconductors and related devices", "0001045810"),
+}
 # symbol, name, class, exchange, base, quote, source, source symbol, tick, step, min qty, min notional, multiplier
 INSTRUMENTS = [
     ("BTC-USD", "Bitcoin / US dollar", "crypto", "COINBASE", "BTC", "USD", "coinbase", "BTC-USD", "0.01", SAT, SAT, "1", "1"),
@@ -89,6 +108,12 @@ def seed(db: Session) -> int:
         .values(id="ecb", name="European Central Bank (via Frankfurter)", consecutive_failures=0)
         .on_conflict_do_nothing()
     )
+    for source_id, name in OFFICIAL.items():
+        db.execute(
+            insert(DataSource)
+            .values(id=source_id, name=name, consecutive_failures=0)
+            .on_conflict_do_nothing()
+        )
     have = set(db.scalars(select(Exchange.code)))
     db.add_all(
         Exchange(code=c, name=n, calendar=cal, timezone=tz) for c, n, cal, tz in EXCHANGES if c not in have
@@ -118,10 +143,12 @@ def seed(db: Session) -> int:
         if symbol in have:
             continue
         added += 1
+        country, sector, industry, _ = COMPANIES.get(symbol, (None, None, None, None))
         db.add(
             Instrument(
                 symbol=symbol, name=name, asset_class=kind, exchange_id=exchanges[venue],
                 base_asset_id=assets[base] if base else None, quote_currency=quote, source_id=source, source_symbol=source_symbol,
+                country=country, sector=sector, industry=industry,
                 spec=InstrumentSpecRow(
                     multiplier=Decimal(mult), tick_size=Decimal(tick), quantity_step=Decimal(step),
                     min_quantity=Decimal(min_qty), min_notional=Decimal(min_notional),
@@ -129,5 +156,13 @@ def seed(db: Session) -> int:
                 ),
             )
         )  # fmt: skip
+    db.flush()
+    for i in db.scalars(
+        select(Instrument).where(Instrument.owner_id.is_(None), Instrument.symbol.in_(COMPANIES))
+    ):
+        country, sector, industry, cik = COMPANIES[i.symbol]
+        if not i.identifiers:  # also for databases that were filled before these columns existed
+            i.country, i.sector, i.industry = i.country or country, i.sector or sector, i.industry or industry
+            i.identifiers.append(InstrumentIdentifier(scheme="cik", value=cik))
     db.flush()
     return added

@@ -7,7 +7,7 @@ import logging
 import time as _time
 from collections.abc import Callable
 from dataclasses import dataclass
-from datetime import UTC, datetime, time, timedelta
+from datetime import UTC, date, datetime, time, timedelta
 from decimal import Decimal
 from typing import Any
 
@@ -715,6 +715,82 @@ def _convert_market(db: Session, base: str, quote: str, when: datetime, now: dat
     return Conversion(
         a.rate / b.rate, min(a.as_of, b.as_of), a.source if a.source != "identity" else b.source
     )
+
+
+FX_CARRY = timedelta(days=7)  # a fixing serves the days after it across weekends and holidays
+_ASKED: dict[tuple[str, str], tuple[date, datetime]] = {}  # earliest day already requested, and when
+
+
+def _fixings(db: Session, base: str, quote: str, start: date, end: date) -> dict[date, Decimal]:
+    """Stored ECB rates of a period, filled from the source once when there is a hole."""
+
+    def stored() -> dict[date, Decimal]:
+        rows = db.execute(
+            select(FxRate.as_of, FxRate.rate).where(
+                FxRate.base == base, FxRate.quote == quote,
+                FxRate.as_of >= datetime.combine(start - FX_CARRY, time(), UTC),
+                FxRate.as_of <= datetime.combine(end, time(), UTC),
+            )
+        )  # fmt: skip
+        return {at.date(): rate for at, rate in rows if at.time() == time()}  # others are moments of a day
+
+    found = stored()
+    marks = sorted({start - timedelta(days=1), *found, end})
+    complete = all((b - a).days <= 6 for a, b in itertools.pairwise(marks))
+    asked = _ASKED.get((base, quote))
+    if complete or (asked and asked[0] <= start and utcnow() - asked[1] < timedelta(hours=6)):
+        return found
+    try:
+        fetched = call_provider(db, "ecb", lambda: fx_source().get_rates(base, quote, start - FX_CARRY, end))
+    except ProviderError as exc:
+        log.warning("no history of rates", extra={"pair": base + quote, "reason": str(exc)})
+        return found
+    _ASKED[base, quote] = (start, utcnow())
+    rows = [
+        {
+            "base": base, "quote": quote, "as_of": datetime.combine(d, time(), UTC), "rate": store(rate),
+            "source_id": "ecb", "fetched_at": utcnow(),
+        }
+        for d, rate in fetched.items() if rate > 0
+    ]  # fmt: skip
+    with session_factory().begin() as own:
+        for i in range(0, len(rows), 1000):
+            own.execute(insert(FxRate).values(rows[i : i + 1000]).on_conflict_do_nothing())
+    return stored()
+
+
+def rate_series(db: Session, base: str, quote: str, start: date, end: date) -> dict[date, Decimal]:
+    """Units of ``quote`` for one ``base`` on the days that have a rate. Empty when there is no source."""
+    if base in MARKET_PAIRS or quote in MARKET_PAIRS:
+
+        def usd(currency: str) -> dict[date, Decimal]:
+            if currency not in MARKET_PAIRS:
+                return {} if currency == "USD" else _fixings(db, currency, "USD", start, end)
+            source, symbol = MARKET_PAIRS[currency]
+            provider = providers().get(source)
+            if provider is None:
+                return {}
+            since, until = (datetime.combine(d, time(), UTC) for d in (start, end))
+            try:
+                bars = call_provider(
+                    db, source, lambda: provider.get_historical_candles(symbol, "1d", since, until)
+                )
+            except ProviderError:
+                return {}
+            return {c.ts.date(): c.close for c in bars}
+
+        one, two = usd(base), usd(quote)
+        if quote == "USD":
+            return one
+        if base == "USD":
+            return {d: ONE / r for d, r in two.items()}
+        out, last = {}, None
+        for d in sorted(set(one) | set(two)):
+            last = two.get(d, last)
+            if d in one and last:
+                out[d] = one[d] / last
+        return out
+    return _fixings(db, base, quote, start, end)
 
 
 def latest_ingestions(db: Session, limit: int = 20) -> list[IngestionJob]:

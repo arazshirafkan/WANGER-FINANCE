@@ -11,14 +11,7 @@ from backend.core.db import session_factory
 from backend.modules.paper_trading.models import PaperEquityPoint
 from backend.modules.paper_trading.service import thin_equity
 from tests import fixture_provider as market
-from tests.helpers import decision, trade
-
-
-def folio(api, *holdings, cash="0"):
-    p = api.post("/portfolios", {"name": f"P{uuid.uuid4().hex[:6]}", "currency": "USD", "cash": cash})
-    for symbol, quantity in holdings:
-        p = api.req("PUT", f"/portfolios/{p['id']}/positions", json={"instrument_id": api.instrument(symbol), "quantity": quantity, "average_price": "100"})  # fmt: skip
-    return p
+from tests.helpers import book, decision, folio, trade
 
 
 def test_portfolio_analytics(api):
@@ -42,10 +35,10 @@ def test_analytics_says_why_there_is_none(api):
         "/instruments", {"symbol": "HOUSE", "name": "House", "asset_class": "stock", "quote_currency": "USD"}
     )["id"]
     p = folio(api, ("BTC-USD", "0.1"))
-    body = {"instrument_id": custom, "quantity": "1", "average_price": "100"}
-    api.req("PUT", f"/portfolios/{p['id']}/positions", json=body)
+    book(api, p, "transfer_in", custom, quantity="1")  # without a price nothing is known about its value
     assert api.get(f"/risk/analytics/portfolio/{p['id']}")["status"] == "incomplete_valuation"
-    api.req("PUT", f"/portfolios/{p['id']}/positions", json=body | {"manual_price": "120"})
+    price = {"instrument_id": custom, "day": datetime.now(UTC).date().isoformat(), "price": "120"}
+    api.req("PUT", f"/portfolios/{p['id']}/prices", json=price)
     r = api.get(f"/risk/analytics/portfolio/{p['id']}")
     assert r["status"] == "missing_history" and r["missing"] == ["HOUSE"]
 
@@ -71,8 +64,10 @@ def test_rebalance(api):
     done = api.post(path, {"method": "custom", "targets": {btc: "1", eth: "0"}})
     assert D(done["rows"][1]["quantity_change"]) == -2
     # Fees are kept back from the purchases, so a plan never spends money that is not there.
+    api.plan("advanced")
     for cash in ("500", "0", "0.03", "77.7"):
-        api.req("PATCH", f"/portfolios/{p['id']}", json={"cash": cash})
+        p = folio(api, ("BTC-USD", "0.1"), ("ETH-USD", "2"), cash=cash)
+        path = f"/portfolios/{p['id']}/rebalance"
         for rate in ("0.05", "0.0004", "0.01"):
             dear = api.post(path, {"method": "equal", "cash_weight": "0", "fee_rate": rate})
             assert 0 <= D(dear["cash_after"]) <= D(dear["estimated_fees"]) / 2 + 1, (cash, rate)

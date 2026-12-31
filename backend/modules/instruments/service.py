@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import re
 import uuid
 from decimal import Decimal
 
@@ -11,7 +12,13 @@ from backend.adapters.registry import providers
 from backend.core.clock import utcnow
 from backend.core.errors import ConflictError, NotFoundError, UnavailableError, ValidationError
 from backend.modules.entitlements.service import check_count
-from backend.modules.instruments.models import Asset, Exchange, Instrument, InstrumentSpecRow
+from backend.modules.instruments.models import (
+    Asset,
+    Exchange,
+    Instrument,
+    InstrumentIdentifier,
+    InstrumentSpecRow,
+)
 from backend.modules.risk.domain import InstrumentSpec
 
 
@@ -32,8 +39,39 @@ def search(db: Session, user_id: uuid.UUID, q: str | None, asset_class: str | No
         query = query.where(Instrument.asset_class == asset_class)
     if q:
         term = q.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
-        query = query.where(or_(Instrument.symbol.ilike(f"%{term}%"), Instrument.name.ilike(f"%{term}%")))
-    return list(db.scalars(query.order_by(Instrument.asset_class, Instrument.symbol).limit(500)))
+        query = query.where(
+            or_(
+                Instrument.symbol.ilike(f"%{term}%"),
+                Instrument.name.ilike(f"%{term}%"),
+                Instrument.identifiers.any(InstrumentIdentifier.value == q.strip().upper()),
+            )
+        )
+    # An exact ticker comes first, so that a short one is not buried under names that contain it.
+    exact = func.upper(Instrument.symbol) != (q or "").strip().upper()
+    return list(db.scalars(query.order_by(exact, Instrument.asset_class, Instrument.symbol).limit(500)))
+
+
+PATTERNS = {
+    "isin": r"[A-Z]{2}[A-Z0-9]{9}[0-9]",
+    "cusip": r"[A-Z0-9*@#]{8}[0-9]",
+    "figi": r"[B-DF-HJ-NP-TV-Z]{2}G[B-DF-HJ-NP-TV-Z0-9]{8}[0-9]",
+    "sedol": r"[B-DF-HJ-NP-TV-Z0-9]{6}[0-9]",
+    "cik": r"[0-9]{1,10}",
+    "wkn": r"[A-HJ-NP-Z0-9]{6}",
+}
+
+
+def check_identifier(scheme: str, value: str) -> str:
+    """The value in its usual form. An ISIN with a wrong check digit is refused, since that is a typing error."""
+    value = value.strip().upper()
+    if not re.fullmatch(PATTERNS[scheme], value):
+        raise ValueError(f"not a valid {scheme}")
+    if scheme == "isin":
+        digits = [int(x) for x in "".join(str(int(c, 36)) for c in value)]
+        total = sum(sum(divmod(x * 2, 10)) if i % 2 else x for i, x in enumerate(reversed(digits)))
+        if total % 10:
+            raise ValueError("wrong check digit")
+    return value.zfill(10) if scheme == "cik" else value
 
 
 def domain_spec(row: Instrument) -> InstrumentSpec:
@@ -63,12 +101,16 @@ def _check_new(db: Session, user_id: uuid.UUID, symbol: str) -> None:
 def create_custom(
     db: Session, user_id: uuid.UUID, *, symbol: str, name: str, asset_class: str, quote_currency: str,
     multiplier: Decimal, tick_size: Decimal, quantity_step: Decimal, min_quantity: Decimal, min_notional: Decimal,
+    country: str | None = None, sector: str | None = None, industry: str | None = None,
+    identifiers: dict[str, str] | None = None,
 ) -> Instrument:  # fmt: skip
     """A private instrument without market data, for the journal, risk sizing and manual portfolios."""
     _check_new(db, user_id, symbol)
     venue = db.scalars(select(Exchange).where(Exchange.code == "CUSTOM")).one()
     row = Instrument(
         owner_id=user_id, symbol=symbol, name=name, asset_class=asset_class, exchange_id=venue.id, quote_currency=quote_currency,
+        country=country, sector=sector, industry=industry,
+        identifiers=[InstrumentIdentifier(scheme=k, value=v) for k, v in (identifiers or {}).items()],
         spec=InstrumentSpecRow(
             multiplier=multiplier, tick_size=tick_size, quantity_step=quantity_step, min_quantity=min_quantity, min_notional=min_notional
         ),

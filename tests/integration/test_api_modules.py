@@ -3,7 +3,7 @@ from decimal import Decimal as D
 
 import pytest
 
-from tests.fixture_provider import DOWN, set_quote
+from tests.fixture_provider import DOWN
 from tests.helpers import PNG, rules_strategy, trade
 
 pytestmark = pytest.mark.integration
@@ -189,39 +189,6 @@ class TestPerformanceAndLearning:
     def test_learning_needs_data(self, api):
         r = api.get("/learning/insights")
         assert r["insights"] == [] and r["reason"] == "insufficient_sample"
-
-
-class TestPortfolio:
-    def test_value_cost_and_gaps(self, api):
-        set_quote("BTC-USD", "110", "110")
-        p = api.post("/portfolios", {"name": "Long term", "currency": "USD", "cash": "100"})
-        p = api.req(
-            "PUT",
-            f"/portfolios/{p['id']}/positions",
-            json={"instrument_id": api.instrument("BTC-USD"), "quantity": "2", "average_price": "100"},
-        )
-        assert (D(p["value"]), D(p["unrealised_pnl"]), p["complete"]) == (320, 20, True)
-        DOWN.add("twelve_data")
-        p = api.req(
-            "PUT",
-            f"/portfolios/{p['id']}/positions",
-            json={"instrument_id": api.instrument("AAPL"), "quantity": "1", "average_price": "100"},
-        )
-        assert p["complete"] is False
-        p = api.req(
-            "PUT",
-            f"/portfolios/{p['id']}/positions",
-            json={
-                "instrument_id": api.instrument("AAPL"),
-                "quantity": "1",
-                "average_price": "100",
-                "manual_price": "130",
-            },
-        )
-        assert p["complete"] is True and D(p["value"]) == 450
-        assert next(h for h in p["holdings"] if h["symbol"] == "AAPL")["freshness"] == "manual"
-        a = api.get(f"/portfolios/{p['id']}/analysis?days=90")
-        assert a
 
 
 class TestStrategies:

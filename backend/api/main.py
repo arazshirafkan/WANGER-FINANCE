@@ -22,6 +22,7 @@ from backend.api.admission import Admission, BusyError
 from backend.core.config import get_settings
 from backend.core.errors import AppError
 from backend.core.logging import error_tracker, request_id_var, setup_logging
+from backend.core.money import jsonable
 from backend.modules.ai_research.router import reports_router
 from backend.modules.ai_research.router import router as research_router
 from backend.modules.alerts.router import router as alerts_router
@@ -40,6 +41,7 @@ from backend.modules.notifications.router import router as notifications_router
 from backend.modules.paper_trading.router import router as paper_router
 from backend.modules.performance.router import router as performance_router
 from backend.modules.portfolio.router import router as portfolio_router
+from backend.modules.portfolio.router import wealth_router
 from backend.modules.replay.router import router as replay_router
 from backend.modules.risk.router import router as risk_router
 from backend.modules.strategies.router import router as strategies_router
@@ -51,7 +53,7 @@ API = "/api/v1"
 SLOW_PATHS = {f"{API}/research/ask", f"{API}/reports"}
 ROUTERS = (
     auth_router, me_router, overview.router, instruments_router, market_router, regime_router, analysis_router, watchlists_router, scanner_router, alerts_router, charts_router, decisions_router, risk_router,
-    journal_router, performance_router, strategies_router, backtest_router, paper_router, portfolio_router, research_router,
+    journal_router, performance_router, strategies_router, backtest_router, paper_router, portfolio_router, wealth_router, research_router,
     reports_router, replay_router, learning_router, notifications_router, health.ops_router,
 )  # fmt: skip
 CSP = (
@@ -155,7 +157,7 @@ def create_app() -> FastAPI:
 
     @app.exception_handler(AppError)
     async def app_error(_: Request, exc: AppError) -> JSONResponse:
-        return _error(exc.status, exc.code, exc.message, field=exc.field, params=exc.params)
+        return _error(exc.status, exc.code, exc.message, field=exc.field, params=jsonable(exc.params))
 
     @app.exception_handler(RequestValidationError)
     async def invalid(_: Request, exc: RequestValidationError) -> JSONResponse:

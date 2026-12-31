@@ -16,6 +16,7 @@ from backend.modules.ai_research.grounding import parse_and_check
 from backend.modules.ai_research.wording import INDICATORS, MACRO, sentence
 from backend.modules.market_data.macro import SERIES
 from tests import fixture_provider as market
+from tests.helpers import folio
 
 DATA = json.loads((Path(__file__).parent / "ai_cases.json").read_text(encoding="utf-8"))
 
@@ -119,9 +120,7 @@ def test_historical_comparison(api):
 def test_portfolio_review(api):
     message, codes = ask(api, "portfolio_review")
     assert not codes and message["content"]["unavailable"][0]["reason"] == "no_portfolio"
-    p = api.post("/portfolios", {"name": "Main", "currency": "USD", "cash": "0"})["id"]
-    body = {"instrument_id": api.instrument("BTC-USD"), "quantity": "1", "average_price": "100"}
-    api.req("PUT", f"/portfolios/{p}/positions", json=body)
+    folio(api, ("BTC-USD", "1"))
     _, codes = ask(api, "portfolio_review")
     assert (
         codes["portfolio_risk"] == codes["holding"] == codes["portfolio_value"] == 1

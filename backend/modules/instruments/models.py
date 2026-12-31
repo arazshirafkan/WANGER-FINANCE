@@ -27,7 +27,10 @@ class Exchange(IdMixin, Base):
     timezone: Mapped[str] = mapped_column(String(64), default="UTC")
 
 
-ASSET_CLASSES = ("crypto", "forex", "stock", "etf", "index", "commodity", "future")
+ASSET_CLASSES = (
+    "crypto", "forex", "stock", "etf", "index", "commodity", "future", "fund", "bond", "government", "other",
+)  # fmt: skip
+IDENTIFIER_SCHEMES = ("isin", "cusip", "figi", "sedol", "cik", "wkn")
 
 
 class Instrument(IdMixin, UpdatedMixin, Base):
@@ -63,6 +66,13 @@ class Instrument(IdMixin, UpdatedMixin, Base):
     status: Mapped[str] = mapped_column(String(16), default="trading")
     source_id: Mapped[str | None] = mapped_column(ForeignKey("data_sources.id"))
     source_symbol: Mapped[str | None] = mapped_column(String(60))
+    # Classification. Empty means unknown, and is shown as unclassified rather than guessed.
+    country: Mapped[str | None] = mapped_column(String(2))
+    sector: Mapped[str | None] = mapped_column(String(60))
+    industry: Mapped[str | None] = mapped_column(String(120))
+    identifiers: Mapped[list[InstrumentIdentifier]] = relationship(
+        lazy="selectin", cascade="all, delete-orphan", order_by="InstrumentIdentifier.scheme"
+    )
     exchange: Mapped[Exchange] = relationship(lazy="joined")
     base_asset: Mapped[Asset | None] = relationship(lazy="joined")
     spec: Mapped[InstrumentSpecRow] = relationship(
@@ -88,3 +98,15 @@ class InstrumentSpecRow(Base):
     min_notional: Mapped[Money] = mapped_column(default=Decimal(0))
     verified_at: Mapped[datetime | None]
     instrument: Mapped[Instrument] = relationship(back_populates="spec")
+
+
+class InstrumentIdentifier(Base):
+    """An official identifier. A ticker is not one: the same letters mean different things on different exchanges."""
+
+    __tablename__ = "instrument_identifiers"
+    __table_args__ = (CheckConstraint(f"scheme IN {IDENTIFIER_SCHEMES}", name="scheme"),)
+    instrument_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("instruments.id", ondelete="CASCADE"), primary_key=True
+    )
+    scheme: Mapped[str] = mapped_column(String(10), primary_key=True)
+    value: Mapped[str] = mapped_column(String(40), index=True)

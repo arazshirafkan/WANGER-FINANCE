@@ -317,6 +317,7 @@ class TwelveDataProvider(HttpSource):
         delay_note="free plan; may be delayed; 8 requests per minute",
         terms_url="https://twelvedata.com/terms",
         attribution="Data by Twelve Data",
+        split_adjusted=True,
     )
     _INTERVAL = {"1m": "1min", "5m": "5min", "15m": "15min", "1h": "1h", "4h": "4h", "1d": "1day"}
 
@@ -406,3 +407,10 @@ class FrankfurterRates(HttpSource):
         path = "/v1/latest" if on >= utcnow().date() else f"/v1/{on.isoformat()}"
         data = self.json(path, {"base": base, "symbols": quote})
         return _guard(lambda: (date.fromisoformat(data["date"]), _dec(data["rates"][quote])))
+
+    def get_rates(self, base: str, quote: str, start: date, end: date) -> dict[date, Decimal]:
+        """Every fixing of a period. Days without one, such as weekends, are absent."""
+        data = self.json(f"/v1/{start.isoformat()}..{end.isoformat()}", {"base": base, "symbols": quote})
+        return _guard(
+            lambda: {date.fromisoformat(day): _dec(rates[quote]) for day, rates in data["rates"].items()}
+        )

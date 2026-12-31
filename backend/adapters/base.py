@@ -62,6 +62,8 @@ class ProviderInfo:
     delay_note: str
     terms_url: str
     attribution: str
+    # True when past prices were already divided by later splits; the ledger then multiplies them back.
+    split_adjusted: bool = False
 
 
 class MarketDataProvider(Protocol):

@@ -117,6 +117,13 @@ class Api:
             assert r.status_code == status
         return body
 
+    def plan(self, plan: str) -> None:
+        from backend.core.db import session_factory
+        from backend.modules.entitlements.models import Entitlement
+
+        with session_factory().begin() as db:
+            db.merge(Entitlement(user_id=uuid.UUID(self.user["id"]), plan=plan, overrides={}))
+
     def instrument(self, symbol: str) -> str:
         if not self._symbols:
             self._symbols = {i["symbol"]: i for i in self.get("/instruments")}

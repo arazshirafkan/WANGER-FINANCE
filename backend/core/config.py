@@ -74,6 +74,12 @@ class Settings(BaseSettings):
     paper_poll_seconds: float = 15.0
     alert_poll_seconds: float = 30.0
 
+    # The plan of everybody without one of their own. A personal installation may set "advanced".
+    default_plan: Literal["free", "investor", "pro", "advanced", "enterprise"] = "free"
+    # A contact address or page that is sent to the SEC with each request, as its rules ask. Without it, no company filings.
+    sec_contact: str | None = None
+    news_enabled: bool = True
+
     static_dir: Path | None = None
     # Set it to serve /metrics to a monitor that sends it as a bearer token.
     metrics_token: SecretStr | None = None

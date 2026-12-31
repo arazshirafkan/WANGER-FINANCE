@@ -21,6 +21,10 @@ dependencies = [
   "holidays>=0.60",
   "tzdata>=2024.2",
   "websockets>=15",
+  "openpyxl>=3.1",
+  "defusedxml>=0.7",
+  "fpdf2>=2.8",
+  "uharfbuzz>=0.50",
 ]
 
 [dependency-groups]
@@ -32,6 +36,9 @@ dev = [
     "pip-audit>=2.7",
     "types-redis",
     "ta-lib>=0.6",
+    "types-openpyxl>=3.1.5.20261230",
+    "types-defusedxml>=0.7.0.20261226",
+    "hypothesis>=6.179.0",
 ]
 
 [tool.uv]

@@ -9,12 +9,13 @@ from backend.core.config import get_settings
 from backend.core.errors import ValidationError
 from backend.modules.journal.images import BadImage, strip
 from tests.fixture_provider import set_quote
-from tests.helpers import JPEG_WITH_EXIF, PNG, WEBP_WITH_EXIF, decision, png, rules_strategy, trade
+from tests.helpers import JPEG_WITH_EXIF, PNG, WEBP_WITH_EXIF, decision, folio, png, rules_strategy, trade
 
 pytestmark = pytest.mark.integration
 
 
 ALERT = {"name": "a", "timeframe": "1h", "conditions": [{"left": {"kind": "price"}, "op": "above", "right": {"kind": "value", "value": "1"}}]}  # fmt: skip
+DEPOSIT = {"type": "deposit", "traded_at": "2026-01-01T00:00:00Z", "amount": "1"}
 DRAWING = {"kind": "horizontal", "points": [{"ts": "2026-01-01T00:00:00Z", "price": "1"}]}
 # Routes whose identifier in the address is public, or not an identifier of anyone's data.
 SHARED = {
@@ -56,11 +57,11 @@ def owned(api, run_jobs):
             )
         },
     )
-    folio = api.post("/portfolios", {"name": "p"})
-    folio = api.req(
-        "PUT",
-        f"/portfolios/{folio['id']}/positions",
-        json={"instrument_id": btc, "quantity": "1", "average_price": "1"},
+    p = folio(api, ("BTC-USD", "1"))
+    transaction = api.get(f"/portfolios/{p['id']}/transactions")["items"][0]
+    batch = api.post(
+        f"/portfolios/{p['id']}/imports",
+        files={"file": ("a.csv", "type,date,amount\ndeposit,2026-01-01,5\n")},
     )
     st = api.post("/strategies", rules_strategy())
     bt = api.post(
@@ -83,7 +84,7 @@ def owned(api, run_jobs):
     return {
         "watchlist": watch["id"], "alert": alert["id"], "drawing": drawing["id"], "layout": layout["id"],
         "risk": risk["id"], "decision": d["id"], "rule": rule["id"], "account": acc["id"], "order": order["id"], "position": pos["id"],
-        "trade": t["id"], "attachment": att["id"], "import": imp["id"], "portfolio": folio["id"], "holding": folio["holdings"][0]["id"],
+        "trade": t["id"], "attachment": att["id"], "import": imp["id"], "portfolio": p["id"], "transaction": transaction["id"], "book": p["accounts"][0]["id"], "batch": batch["id"],
         "strategy": st["id"], "version": st["versions"][0]["id"], "backtest": bt["id"], "research": rs["id"], "report": rep["id"],
         "instrument": custom["id"], "session": session["id"], "btc": btc,
     }  # fmt: skip
@@ -91,6 +92,7 @@ def owned(api, run_jobs):
 
 def test_no_resource_is_reachable_by_another_user(owned, make_user):
     x, o = make_user(), owned
+    mine = x.post("/portfolios", {"name": "mine"})
     d_fields = {k: v for k, v in decision("x").items() if k != "instrument_id"}
     calls = [
         ("PUT", f"/risk/profiles/{o['risk']}", {"name": "h", "account_equity": "1"}), ("DELETE", f"/risk/profiles/{o['risk']}", None),
@@ -109,8 +111,26 @@ def test_no_resource_is_reachable_by_another_user(owned, make_user):
         ("POST", f"/journal/trades/{o['trade']}/attachments", None),
         ("POST", f"/journal/imports/{o['import']}/validate", {"mapping": {}}), ("POST", f"/journal/imports/{o['import']}/commit", {"mapping": {}}),
         ("GET", f"/portfolios/{o['portfolio']}", None), ("PATCH", f"/portfolios/{o['portfolio']}", {"name": "h"}), ("DELETE", f"/portfolios/{o['portfolio']}", None),
-        ("GET", f"/portfolios/{o['portfolio']}/analysis", None), ("PUT", f"/portfolios/{o['portfolio']}/positions", {"instrument_id": o["btc"], "quantity": "1", "average_price": "1"}),
-        ("DELETE", f"/portfolios/{o['portfolio']}/positions/{o['holding']}", None),
+        ("GET", f"/portfolios/{o['portfolio']}/analysis", None), ("GET", f"/portfolios/{o['portfolio']}/performance", None),
+        ("GET", f"/portfolios/{o['portfolio']}/lots", None), ("GET", f"/portfolios/{o['portfolio']}/checks", None),
+        ("GET", f"/portfolios/{o['portfolio']}/prices", None), ("GET", f"/portfolios/{o['portfolio']}/imports", None),
+        ("PUT", f"/portfolios/{o['portfolio']}/prices", {"instrument_id": o["btc"], "day": "2026-01-01", "price": "1"}),
+        ("DELETE", f"/portfolios/{o['portfolio']}/prices/{o['btc']}/2026-01-01", None),
+        ("POST", f"/portfolios/{o['portfolio']}/accounts", {"name": "h"}), ("PUT", f"/portfolios/{o['portfolio']}/accounts/{o['book']}", {"name": "h"}),
+        ("DELETE", f"/portfolios/{o['portfolio']}/accounts/{o['book']}", None),
+        ("GET", f"/portfolios/{o['portfolio']}/transactions", None), ("POST", f"/portfolios/{o['portfolio']}/transactions", DEPOSIT),
+        ("PUT", f"/portfolios/{o['portfolio']}/transactions/{o['transaction']}", DEPOSIT),
+        ("DELETE", f"/portfolios/{o['portfolio']}/transactions/{o['transaction']}", None),
+        ("POST", f"/portfolios/{o['portfolio']}/reconcile", {"account_id": o["book"]}),
+        ("POST", f"/portfolios/{o['portfolio']}/imports", None),
+        ("POST", f"/portfolios/{o['portfolio']}/imports/{o['batch']}/preview", {"mapping": {}}),
+        ("POST", f"/portfolios/{o['portfolio']}/imports/{o['batch']}/commit", {"mapping": {}}),
+        ("POST", f"/portfolios/{o['portfolio']}/imports/{o['batch']}/rollback", None),
+        ("GET", f"/portfolios/{mine['id']}/performance?benchmark_id={o['instrument']}", None),
+        ("POST", f"/portfolios/{mine['id']}/transactions", DEPOSIT | {"account_id": o["book"]}),
+        ("POST", f"/portfolios/{mine['id']}/transactions", {**DEPOSIT, "type": "transfer_in", "instrument_id": o["instrument"], "quantity": "1"}),
+        ("DELETE", f"/portfolios/{mine['id']}/transactions/{o['transaction']}", None),
+        ("PATCH", f"/instruments/{o['instrument']}", {"sector": "h"}),
         ("GET", f"/strategies/{o['strategy']}", None), ("PATCH", f"/strategies/{o['strategy']}", {"name": "h"}), ("DELETE", f"/strategies/{o['strategy']}", None),
         ("POST", f"/strategies/{o['strategy']}/versions", rules_strategy()["version"]),
         ("GET", f"/backtests/{o['backtest']}", None), ("DELETE", f"/backtests/{o['backtest']}", None),
@@ -165,7 +185,7 @@ def test_no_resource_is_reachable_by_another_user(owned, make_user):
     for method, path, body in calls:
         kw = (
             {"files": {"file": ("a.png", PNG, "image/png")}}
-            if path.endswith("/attachments")
+            if path.endswith(("/attachments", "/imports"))
             else {"json": body}
         )
         r = x.http.request(method, "/api/v1" + path, **kw)

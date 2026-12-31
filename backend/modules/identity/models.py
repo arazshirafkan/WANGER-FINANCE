@@ -19,12 +19,18 @@ class User(IdMixin, UpdatedMixin, Base):
     display_name: Mapped[str] = mapped_column(String(80))
     password_hash: Mapped[str | None] = mapped_column(String(255))
     is_active: Mapped[bool] = mapped_column(default=True)
+    role: Mapped[str] = mapped_column(String(10), default="user")  # "admin" is given on the command line only
     locale: Mapped[str] = mapped_column(String(5), default="en")
     timezone: Mapped[str] = mapped_column(String(64), default="UTC")
     base_currency: Mapped[str] = mapped_column(String(10), default="USD")
     calendar: Mapped[str] = mapped_column(String(10), default="gregorian")
     experience: Mapped[str] = mapped_column(String(16), default="beginner")
     ai_external_consent_at: Mapped[datetime | None]
+    # Holdings leave this server for a remote language model only with this second, separate consent.
+    ai_portfolio_consent_at: Mapped[datetime | None]
+    # No email between these local hours. Alerts wait and are sent afterwards.
+    quiet_from: Mapped[int | None]
+    quiet_to: Mapped[int | None]
     email_verified_at: Mapped[datetime | None]
     totp_secret: Mapped[str | None] = mapped_column(
         String(255)

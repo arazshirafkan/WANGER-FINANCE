@@ -6,7 +6,7 @@ from decimal import Decimal
 from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, Query
-from pydantic import Field, model_validator
+from pydantic import Field, field_validator, model_validator
 from sqlalchemy.exc import IntegrityError
 
 from backend.api.deps import CurrentUser, Db, ip_limit
@@ -18,7 +18,11 @@ from backend.modules.instruments.models import Instrument
 from backend.modules.market_data import calendars
 
 router = APIRouter(prefix="/instruments", tags=["instruments"])
-AssetClass = Literal["crypto", "forex", "stock", "etf", "index", "commodity", "future"]
+AssetClass = Literal[
+    "crypto", "forex", "stock", "etf", "index", "commodity", "future", "fund", "bond", "government", "other"
+]
+Scheme = Literal["isin", "cusip", "figi", "sedol", "cik", "wkn"]
+Country = Annotated[str, Field(pattern=r"^[A-Z]{2}$")]
 
 
 class InstrumentOut(Out):
@@ -41,6 +45,10 @@ class InstrumentOut(Out):
     min_quantity: Dec
     min_notional: Dec
     spec_verified_at: datetime | None
+    country: str | None
+    sector: str | None
+    industry: str | None
+    identifiers: dict[str, str]
 
     @classmethod
     def of(cls, i: Instrument) -> InstrumentOut:
@@ -51,7 +59,8 @@ class InstrumentOut(Out):
             market_open=calendars.is_open(i.exchange.calendar, utcnow()), source_id=i.source_id,
             is_custom=i.owner_id is not None, multiplier=i.spec.multiplier, tick_size=i.spec.tick_size,
             quantity_step=i.spec.quantity_step, min_quantity=i.spec.min_quantity, min_notional=i.spec.min_notional,
-            spec_verified_at=i.spec.verified_at,
+            spec_verified_at=i.spec.verified_at, country=i.country, sector=i.sector, industry=i.industry,
+            identifiers={x.scheme: x.value for x in i.identifiers},
         )  # fmt: skip
 
 
@@ -69,6 +78,15 @@ class CustomIn(In):
     quantity_step: PosDec = Decimal("0.00000001")
     min_quantity: NonNegDec = Decimal(0)
     min_notional: NonNegDec = Decimal(0)
+    country: Country | None = None
+    sector: str | None = Field(default=None, min_length=1, max_length=60)
+    industry: str | None = Field(default=None, min_length=1, max_length=120)
+    identifiers: dict[Scheme, str] = {}
+
+    @field_validator("identifiers")
+    @classmethod
+    def _identifiers(cls, v: dict[str, str]) -> dict[str, str]:
+        return {scheme: service.check_identifier(scheme, value) for scheme, value in v.items()}
 
     @model_validator(mode="after")
     def _shape(self) -> CustomIn:
@@ -105,7 +123,28 @@ def create_instrument(body: CustomIn, user: CurrentUser, db: Db) -> InstrumentOu
             db, user.id, symbol=body.symbol.upper(), name=body.name, asset_class=body.asset_class,
             quote_currency=body.quote_currency, multiplier=body.multiplier, tick_size=body.tick_size,
             quantity_step=body.quantity_step, min_quantity=body.min_quantity, min_notional=body.min_notional,
+            country=body.country, sector=body.sector, industry=body.industry, identifiers={str(k): v for k, v in body.identifiers.items()},
         )  # fmt: skip
+    return InstrumentOut.of(row)
+
+
+class ClassifyIn(In):
+    country: Country | None = None
+    sector: str | None = Field(default=None, min_length=1, max_length=60)
+    industry: str | None = Field(default=None, min_length=1, max_length=120)
+
+
+@router.patch("/{instrument_id}")
+def classify_instrument(
+    instrument_id: uuid.UUID, body: ClassifyIn, user: CurrentUser, db: Db
+) -> InstrumentOut:
+    """Only an instrument of one's own: shared ones look the same to everybody."""
+    row = service.get_instrument(db, user.id, instrument_id)
+    if row.owner_id != user.id:
+        raise NotFoundError("instrument")
+    for key, value in body.model_dump(exclude_unset=True).items():
+        setattr(row, key, value)
+    db.flush()
     return InstrumentOut.of(row)
 
 
