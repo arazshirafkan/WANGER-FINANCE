@@ -6,15 +6,19 @@ of the file are put to a real model by ``tests/external/test_language_model.py``
 
 import json
 import re
+import uuid
 from collections import Counter
 from pathlib import Path
 
 import pytest
+from sqlalchemy import delete
 
+from backend.core.db import session_factory
 from backend.modules.ai_research import facts as tools
 from backend.modules.ai_research.grounding import parse_and_check
 from backend.modules.ai_research.wording import INDICATORS, MACRO, sentence
 from backend.modules.market_data.macro import SERIES
+from backend.modules.market_data.models import Candle, CandleCoverage, Quote
 from tests import fixture_provider as market
 from tests.helpers import folio
 
@@ -147,6 +151,10 @@ def test_workflows_that_need_an_instrument(api):
 def test_outage_is_reported(api):
     """With every source down stored history is labelled as old, and an instrument without any gives no figure at all."""
     btc, never_loaded = api.instrument("BTC-USD"), api.instrument("BCH-USD")
+    # Prices outlive a test, and another one in this process may have loaded them.
+    with session_factory().begin() as db:
+        for table in (Candle, CandleCoverage, Quote):
+            db.execute(delete(table).where(table.instrument_id == uuid.UUID(never_loaded)))
     ask(api, "historical_comparison", instrument_id=btc)
     market.DOWN.update({"coinbase", "kraken"})
     message, codes = ask(api, "historical_comparison", instrument_id=never_loaded)
