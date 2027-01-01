@@ -23,3 +23,6 @@ backups/
 *.dump
 *.log
 .DS_Store
+
+# Written by a local Redis that was started here
+dump.rdb
