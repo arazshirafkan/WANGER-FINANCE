@@ -51,6 +51,14 @@ With `WANGER_ENV=production` the application refuses to start unless these are s
 | `WANGER_AI_TIMEOUT_SECONDS`, `WANGER_AI_MAX_OUTPUT_TOKENS` | 180, 1500 | Limits of one answer |
 | `WANGER_AI_INPUT_COST_PER_MTOK`, `WANGER_AI_OUTPUT_COST_PER_MTOK` | 0 | Prices in US dollars per million tokens |
 | `WANGER_AI_DAILY_COST_LIMIT_USD` | 0 | Ceiling for the whole server; 0 allows no spending |
+| `WANGER_NEWS_ENABLED` | `true` | Headlines and dates from official publishers, every 30 minutes |
+| `WANGER_SEC_CONTACT` | – | An email address or page **sent to the SEC** with each request, as its rules ask. Without it there are no company figures |
+
+## Plans
+
+| Setting | Default | Meaning |
+|---|---|---|
+| `WANGER_DEFAULT_PLAN` | `free` | Plan of everybody without one of their own: `free`, `investor`, `pro`, `advanced`, `enterprise`. On your own computer set `advanced`; nothing is charged in any case |
 
 ## Operation
 

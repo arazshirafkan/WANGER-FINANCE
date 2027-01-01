@@ -1,5 +1,22 @@
 # Security audit
 
+## Addition of 1 January 2027: finance modules
+
+Also **not independent**. Read: administration, transactions, import, exports, portfolio alerts, publishers.
+
+| Looked at | Result |
+|---|---|
+| Access to other people's data | Every new route with an id is tried with a foreign account by `tests/security`; the test fails for an untried route |
+| Administration | Role only from the server's command line, second factor needed, every action recorded, no financial data in any answer |
+| Imported Excel files | Unpacked size and rows are limited; formulas are not run; external entities are refused |
+| Exported files | Text that a spreadsheet would run as a formula is disarmed |
+| Publishers | Only links to the publisher's own host are kept; text is stripped of markup |
+| Packages | Pillow (CVE-2026-137940) left out, minimatch updated; none known now |
+
+The scans below were not repeated for these modules.
+
+## The audit of version 0.1.0
+
 26 December 2026, on the state after version 0.1.0 was merged. **This audit was not independent**: it was made with the same
 assistant that wrote the code, helped by outside scanners. It replaces no outside reviewer; the last section is written for one.
 

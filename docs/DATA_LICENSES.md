@@ -16,6 +16,14 @@ operator alone is what these terms were made for, with one exception to settle, 
 | FRED service itself | **Terms forbid storing or caching its content in a database**, which this product does | Same | Same | See below |
 | Twelve Data, free plan | Allowed: only you see it | **Not allowed**; Venture or Enterprise plan | Not licensed on the free plan | Paid plan, or no shares for others |
 | Frankfurter (ECB rates) | Allowed | Allowed; the ECB must be named as the source and the figures shown unchanged | Allowed; inform buyers that the ECB publishes them free of charge | None |
+| Federal Reserve, BEA | Allowed | Allowed: works of the US government; name the source | Same | None; only title, link and dates are kept |
+| SEC: headlines and company filings | Allowed, with a contact address and a modest rate | Allowed; name the source | Same | Set `WANGER_SEC_CONTACT` |
+| ECB: headlines | Allowed | Allowed when the source is named and the text unchanged | Same | None |
+
+The four publishers were added on 30 December 2026. The Bureau of Labor Statistics and the Bank of England refused automatic
+readers and are not used. No press headlines, analyst ratings, forecasts or earnings dates: all need a paid licence.
+
+Fonts in PDF reports: Vazirmatn, SIL Open Font License 1.1, with its text beside the files.
 
 ## What follows for a private beta
 

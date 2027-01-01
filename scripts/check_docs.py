@@ -32,6 +32,17 @@ REQUIRED = [
     "docs/FINANCIAL_METHODOLOGY.md",
     "docs/PRIVACY.md",
     "docs/RISK_DISCLOSURE.md",
+    "docs/PORTFOLIO_METHODOLOGY.md",
+    "docs/FEATURES.md",
+    "docs/PROVIDERS.md",
+    "docs/COMPETITORS.md",
+    "docs/COSTS.md",
+    "docs/RISKS.md",
+    "docs/COMPLIANCE.md",
+    "docs/RELEASE_CHECKLIST.md",
+    "docs/KNOWN_LIMITATIONS.md",
+    "docs/REPOSITORY_AUDIT.md",
+    "docs/RELEASE_READINESS.md",
     ".env.example",
 ]
 

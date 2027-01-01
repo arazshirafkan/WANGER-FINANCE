@@ -10,12 +10,15 @@ their own that fits their country; this page is the technical basis for one, not
 | Email address, name, language, time zone, base currency | The account | You delete the account |
 | Password as an Argon2id hash; two-step secret, encrypted | Sign-in | Same |
 | Sessions: hash of the token, browser name, times | Sign-in and the device list | They end, or you end them |
-| Trades, plans, portfolios, watchlists, alerts, drawings, strategies, research, images | The service itself | You delete them, or the account |
+| Trades, plans, portfolios, transactions, dashboards, watchlists, alerts, drawings, strategies, research, images | The service itself | You delete them, or the account |
 | Security events of the account | To notice misuse | You delete the account |
 | Daily use of limited features | Limits of the plan | You delete the account |
 
 Location and camera data are removed from uploaded images. The access log holds times, routes and durations, not
 addresses, email addresses or contents. Addresses are used in memory, or in Redis, only to limit attempts.
+
+Files you import are kept only until the import is finished; the reports you download are not kept. Administrators see accounts and
+plans, not portfolios or journals.
 
 There is no tracking, advertising or analytics. One cookie keeps you signed in; the browser also stores your language and
 theme.
@@ -27,7 +30,8 @@ theme.
 | Market-data and currency sources | Symbol and time range; never who asks | Whenever prices are needed |
 | Google | The sign-in itself | Only if you choose it |
 | The operator's mail server | Your address and the message | Confirming, resetting, alerts by email |
-| A remote language model | Your question and the listed facts, without name or email address | Only if one is connected **and** you agreed in Settings |
+| A remote language model | Your question and the listed facts, without name or email address | Only if one is connected **and** you agreed in Settings; figures about your own portfolios and trades need a second consent |
+| SEC, Federal Reserve, ECB, BEA | The company number or nothing; never who asks. The SEC also gets the operator's contact address | News, calendar, company figures |
 
 ## Your control
 

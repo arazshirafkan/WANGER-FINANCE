@@ -1,17 +1,31 @@
 # Release readiness
 
-Version 0.1.0, 26 December 2026.
+Version 0.1.0 with the finance modules, 1 January 2027.
 
 **Status: private beta, not ready for production.** Ready for personal use on one's own computer. Not ready for the public, and
 because of the [data licences](DATA_LICENSES.md) not for invited guests either: see [open points](#open-points).
+
+## State
+
+| | |
+|---|---|
+| Built | All modules of the [feature inventory](FEATURES.md) |
+| Tested and verified | The checks below |
+| Deployed, publicly accessible | **No** |
+| Blocked | Use by other people ([licences](DATA_LICENSES.md)); payments; real tests of Google, Twelve Data, a mail provider and company filings (accounts of the owner) |
+| Deferred | Feature switches, teams, broker connections, push messages, blended benchmarks |
+
+Container, crash, load and production figures below were measured on 26 December 2026, before the finance modules. They must be
+repeated before a release.
 
 ## Evidence
 
 | Check | Result |
 |---|---|
-| Backend tests with real PostgreSQL and Redis | 503 passed |
+| Backend tests with real PostgreSQL and Redis | 658 passed |
 | Frontend unit tests | 25 passed |
-| Browser tests on the built application | 27 in each of Chromium, Firefox and WebKit (Safari's engine) |
+| Browser tests on the built application | 33 passed in Chromium. **Firefox and WebKit have not run since the finance modules were added**; CI runs them |
+| Official publishers | Headlines of Fed, ECB and SEC and dates of Fed and BEA were read from the real servers; company filings were not |
 | Real market-data providers | Coinbase, Kraken, FRED, Frankfurter; Twelve Data with its public demo key, which serves a few symbols only |
 | Google | Its real servers were reached and refused an invented client as they should; no real sign-in yet |
 | Crash | PostgreSQL, worker and API killed while eight people wrote: ready again within 3 seconds, none of 1,374 confirmed writes lost |
@@ -24,7 +38,7 @@ because of the [data licences](DATA_LICENSES.md) not for invited guests either: 
 | Backup | Verified, and restored into an empty database; 73 comparisons equal. A target that holds files was refused |
 | Known vulnerabilities | None in Python or JavaScript packages |
 | Secrets in the Git history | None |
-| Accessibility | No WCAG 2.1 A or AA finding by axe on 23 pages in each language |
+| Accessibility | No WCAG 2.1 A or AA finding by axe on 45 addresses in each language |
 
 **Not tested:** Google sign-in, Twelve Data and an email provider with real accounts; a public server; Safari itself; a screen
 reader used by a person; runs over days.
@@ -83,7 +97,9 @@ The latest one is in [SECURITY_AUDIT.md](SECURITY_AUDIT.md); it was not independ
 | A new route could be added without a cross-user test | The test compares its list with the API contract and fails |
 | Sessions stayed valid for 14 days even when unused | They end after three unused days |
 | Many sign-ins at once could fill the memory | At most four password hashes at a time |
-| The imaging library first used for that had a published vulnerability without a fix | CI refused the build; the library was removed, not exempted |
+| The imaging library first used for that had a published vulnerability without a fix | CI refused the build; the library was removed, not exempted. It came back through the PDF library and was left out there too |
+| Alerts on a fall from the high stopped with an error and never fired | Found by review on 1 January 2027; corrected, with a test |
+| Signing out on the first page could show an error for a moment | Pages keep the session they were opened with until they are left |
 
 Remaining limits are listed in [SECURITY.md](../SECURITY.md#known-limits).
 
@@ -94,7 +110,7 @@ Remaining limits are listed in [SECURITY.md](../SECURITY.md#known-limits).
 | Google sign-in | A client id and secret from Google Cloud Console (free) |
 | Shares and ETFs | A Twelve Data key (free) |
 | Email through a real provider | The settings of an SMTP server |
-| Futures prices, sector data, corporate actions | A source that is free and permits the use; none is known |
+| Futures prices, automatic corporate actions, press news, forecasts | A source that is free and permits the use; none is known |
 | Showing data to anybody else, guests of a private beta included | Written permission of Coinbase and the index owners, a paid Twelve Data plan, an answer from Kraken, and a decision about FRED: [DATA_LICENSES](DATA_LICENSES.md) |
 | Public deployment | The owner's decision, a server and a domain |
 | Independent security review | A reviewer; the [audit](SECURITY_AUDIT.md#for-an-independent-reviewer) lists where to start |

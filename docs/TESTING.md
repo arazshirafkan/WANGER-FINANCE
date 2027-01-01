@@ -9,7 +9,7 @@
 | Integration, **mocked** providers | `tests/integration/test_external_mocks.py` | simulated HTTP answers | same |
 | Security | `tests/security` | PostgreSQL | `uv run pytest tests/security` |
 | Browser | `apps/web/e2e` | PostgreSQL, deterministic test market | `npm run e2e` |
-| **Real external providers** | `tests/external` | Coinbase, Kraken, FRED, Frankfurter; a language model if one is configured | `uv run pytest -m external tests/external` |
+| **Real external providers** | `tests/external` | Coinbase, Kraken, FRED, Frankfurter, Fed, ECB, BEA, SEC headlines; a language model if one is configured | `uv run pytest -m external tests/external` |
 
 All but the last are required. The last runs weekly and on demand, because an outage elsewhere must not block a change.
 
@@ -50,7 +50,12 @@ your own test installation. The server of the browser tests (`python -m tests.e2
   controls. All pages at 360 px without sideways scrolling.
 - Any script error or content-security violation fails the test.
 
+- Portfolios: transactions, correction, refused oversell, import with preview and undo, report files; arranging a dashboard;
+  calculators; portfolio alerts; closed administration.
+
 ## Not covered
+
+- Company figures from the real SEC service: no contact address was given for it.
 
 - Real Google sign-in: no credentials exist; it is tested against a simulated provider. Remote language models: only local
   ones were tried.

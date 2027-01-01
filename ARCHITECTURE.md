@@ -44,6 +44,21 @@ financial reference tests exact.
 4. The transaction commits **before** the response is sent, so a success seen by the browser is saved.
 5. Errors always have the shape in [the API contract](docs/API_CONTRACT.md#errors).
 
+## From a transaction to a figure
+
+```mermaid
+flowchart LR
+  T[Transactions, append-only] --> L[Ledger replay: lots, cash, results]
+  L --> D[Value of each day]
+  P[Prices and rates of that day] --> D
+  D --> R[Returns and risk]
+  L --> C[Checks and reports]
+  D --> C
+```
+
+Nothing derived is the source of anything else: after a correction everything is calculated again. The daily values that are
+stored serve only to notice that history changed. Rules: [portfolio methodology](docs/PORTFOLIO_METHODOLOGY.md).
+
 ## The worker
 
 | Task | Interval | Notes |
@@ -51,6 +66,8 @@ financial reference tests exact.
 | Jobs: backtest, trade enrichment, learning, currency rebasing | 2 s poll | Claimed with `SKIP LOCKED`, retried with back-off |
 | Paper orders | 15 s | One worker at a time, by advisory lock |
 | Alerts | 30 s | Fire once when a condition becomes true; an unknown value never fires |
+| Portfolio alerts | 5 min | Wait while a price is missing |
+| News and calendar | 30 min | One publisher's failure does not stop the others |
 | Scanner | 60 s | Measures what is due, oldest first |
 | Equity curves | 15 min | A gap when an account cannot be valued |
 | Portfolio and exposure history | hourly | One stored value per day |

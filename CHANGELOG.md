@@ -6,11 +6,21 @@ The format follows [Keep a Changelog](https://keepachangelog.com/).
 
 First complete version, 0.1.0. Not deployed or tagged yet.
 
+### Changed
+- Wanger Trading became Wanger Finance; its trading tools stay as one part of the product.
+- Portfolios are calculated from transactions. Holdings typed in before have no dates, so the migration stops
+  and asks for them to be exported and removed first instead of guessing.
+
 ### Security
+- Administration needs the role, which only the server's operator can grant, and the second factor. Every action is recorded.
 - A strategy can no longer fill the worker's memory with output; the other corrections are in `docs/SECURITY_AUDIT.md`.
 - Registration is closed behind the production overlay.
 
 ### Added
+- Transactions of 15 types, lots, realised results, several accounts and currencies, import from CSV and Excel with preview and undo.
+- Time- and money-weighted returns, 17 risk figures, monthly results, allocation, income, checks and comparison with a statement.
+- Dashboards to arrange, 16 calculators, headlines and dates of official publishers, company figures, instrument search.
+- Alerts on portfolios, quiet hours, reports as PDF, Excel and CSV, five plans without payment, administration.
 - `check-services` proves Google, Twelve Data and email with the operator's own settings; `create-user` makes accounts.
 - `WANGER_DISABLED_SOURCES`, and a reading of every source's licence in `docs/DATA_LICENSES.md`.
 - Indicator library checked against TA-Lib, and an analysis of each instrument with evidence, levels, scenarios and limits.

@@ -22,6 +22,7 @@ created by the revisions in `migrations/versions`; this page explains what the t
 | Table | Contents | |
 |---|---|---|
 | `instruments` | Registry; `owner_id` is empty for shared ones |  |
+| `instrument_identifiers` | ISIN, CUSIP, FIGI, SEDOL, CIK, WKN |  |
 | `instrument_specs` | Multiplier, tick, step, minimums |  |
 | `assets` | Currencies and coins |  |
 | `exchanges` | Markets with calendar and time zone |  |
@@ -91,8 +92,13 @@ created by the revisions in `migrations/versions`; this page explains what the t
 
 | Table | Contents | |
 |---|---|---|
-| `portfolios` | Portfolios and cash |  |
-| `portfolio_positions` | Holdings |  |
+| `portfolios` | Name, currency, cost method, state, and a revision that grows with every change |  |
+| `portfolio_accounts` | Where holdings are kept, for example two brokers |  |
+| `transactions` | The source of every holding and result. A row is never changed, only marked as removed or corrected | A |
+| `transaction_import_batches` | Files being checked, their reports, and what an undo removes |  |
+| `manual_prices` | Prices a user entered, per day |  |
+| `portfolio_alerts` | Limits on value, falls, shares and cash |  |
+| `dashboards` | Saved arrangements of boxes |  |
 | `portfolio_valuations` | One stored value per day |  |
 | `strategies` | Strategy names and state |  |
 | `strategy_versions` | Immutable strategy definitions | A |
@@ -105,6 +111,14 @@ created by the revisions in `migrations/versions`; this page explains what the t
 | `citations` | Facts behind each answer |  |
 | `ai_usage` | Tokens, cost and result of each model call |  |
 | `reports` | Saved report contents |  |
+
+## Published information
+
+| Table | Contents | |
+|---|---|---|
+| `news_items` | Title, link, publisher and times of a headline |  |
+| `economic_events` | Announced meetings and releases |  |
+| `company_facts` | Figures from company filings, with the filing they come from |  |
 
 ## System
 

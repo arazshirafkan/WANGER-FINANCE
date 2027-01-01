@@ -2,6 +2,9 @@
 
 ## Problem
 
+People who invest use one tool for charts, another for holdings and a spreadsheet for the truth. The totals differ and no
+tool says why. Persian speakers hardly find one in their language.
+
 People who trade for themselves mostly judge a decision by its result. A lucky bad decision is repeated and a sound one
 that lost is abandoned. Tools show prices and profits; few record what was known and intended at the time.
 
@@ -9,6 +12,7 @@ that lost is abandoned. Tools show prices and profits; few record what was known
 
 | Who | Needs |
 |---|---|
+| Long-term investor | The true return after costs and payments in, in one currency; what drives the risk |
 | Beginner | Learn sizing and stops without losing money; plain words |
 | Part-time trader | A journal that explains results, and limits that are checked before the trade |
 | Strategy builder | An honest test that says when a result is probably luck |
@@ -25,6 +29,12 @@ that lost is abandoned. Tools show prices and profits; few record what was known
 
 | Module | Must | Where |
 |---|---|---|
+| Dashboard | Boxes to arrange, several saved dashboards | `/` |
+| Portfolios | Transactions as the only source of holdings; lots; corrections with history; import with preview and undo; checks | `/portfolios` |
+| Analytics | Time- and money-weighted return, risk, allocation, income, comparison; the reason when a figure is missing | `/analytics` |
+| Calculators | 16 with formula and example | `/calculators` |
+| News, calendar | Official publishers; title and link only; no invented forecast | `/news`, `/calendar` |
+| Reports, plans, administration | Three file formats; limits enforced by the server; recorded actions | `/reports`, `/settings`, `/admin` |
 | Decision guardian | Block a plan without stop or size, over the risk limit or over the daily or weekly loss; warn about the rest | `/decisions` |
 | Risk engine | Size from risk with fees, slippage, multiplier and currency; daily and weekly loss limits; exposure; VaR and CVaR; margin; stress; ruin | `/risk` |
 | Paper trading | Market, limit, stop and stop-limit orders; attached exits; partial fills; ledger equals executions; equity curve | `/paper` |
@@ -36,7 +46,6 @@ that lost is abandoned. Tools show prices and profits; few record what was known
 | Analysis | Structure, levels, score and scenarios with evidence; "insufficient data" instead of a guess | `/market` |
 | Scanner, watchlists, alerts | Filters over all instruments; ordered lists; alerts that fire once, in the app or by email | `/scanner`, `/watchlists`, `/alerts` |
 | Market regime | Trend, volatility, liquidity, correlation with their evidence | `/market` |
-| Portfolio | Holdings, currency conversion, concentration, correlation, risk contribution, benchmark, rebalancing scenarios, history | `/portfolio` |
 | Decision replay | Outcome hidden first; three judgements; personal review | `/replay` |
 | Learning engine | Statistical patterns with the trades behind them; lessons | `/learning` |
 | AI researcher | Facts with citations; grounded model text; consent; cost ceiling | `/research` |
