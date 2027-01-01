@@ -2,7 +2,7 @@
 # One image runs the API (which also serves the web app), the worker and migrations.
 # Behind a TLS-inspecting proxy, pass its CA: --secret id=ca,src=/path/to/ca.pem
 
-FROM node:22-trixie-slim AS web
+FROM node:26-trixie-slim AS web
 WORKDIR /src/apps/web
 COPY apps/web/package.json apps/web/package-lock.json ./
 RUN --mount=type=secret,id=ca,required=false \
