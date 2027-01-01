@@ -130,7 +130,7 @@ def measure(db: Session, a: PortfolioAlert, p: Portfolio) -> tuple[Decimal | Non
         returns = perf.daily_returns(past.history(db, p).days)
         if isinstance(returns, str) or not returns:
             return None, None
-        return Decimal(repr(perf.drawdowns(returns)["current"]["depth"])), None
+        return Decimal(repr(perf.drawdowns(returns)["current"])), None
     if not v.complete or v.value is None:
         return None, None
     if a.kind != "weight_above":

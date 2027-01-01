@@ -39,7 +39,7 @@ def list_events(
     start = start or utcnow().date()
     end = end or start + timedelta(days=14)
     if not timedelta(0) <= end - start <= timedelta(days=100):
-        raise ValidationError("range_too_large", "choose at most 100 days", field="end")
+        raise ValidationError("range_days", "choose at most 100 days", field="end", max_days=100)
     query = select(EconomicEvent).where(
         EconomicEvent.starts_at >= datetime.combine(start, time(), UTC),
         EconomicEvent.starts_at < datetime.combine(end + timedelta(days=1), time(), UTC),

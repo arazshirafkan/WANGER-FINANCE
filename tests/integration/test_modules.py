@@ -3,8 +3,9 @@
 import csv
 import io
 import uuid
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, date, datetime, timedelta
 from decimal import Decimal as D
+from types import SimpleNamespace
 
 import pytest
 from sqlalchemy import update
@@ -17,6 +18,7 @@ from backend.modules.alerts.service import after_quiet
 from backend.modules.exports.document import printed
 from backend.modules.identity.models import User
 from backend.modules.news.service import collect
+from backend.modules.portfolio.performance import Day
 from tests import fixture_official
 from tests.fixture_provider import set_quote
 from tests.helpers import book, folio
@@ -75,7 +77,7 @@ class TestPublishers:
         assert fomc.hour in (18, 19) and events["FOMC Meeting"]["time_known"]  # 2 p.m. in New York
         assert not events["H.15 'Rates'"]["time_known"]
         assert [e["name"] for e in api.get("/calendar?category=monetary_policy")] == ["FOMC Meeting"]
-        api.error("GET", "/calendar?start=2026-01-01&end=2027-01-01", "range_too_large", 422)
+        api.error("GET", "/calendar?start=2026-01-01&end=2027-01-01", "range_days", 422)
 
     def test_one_failing_publisher_leaves_the_others(self, api):
         fixture_official.DOWN.add("www.ecb.europa.eu")
@@ -149,6 +151,21 @@ class TestPortfolioAlerts:
         ]
         assert sorted(kinds) == [("value_below", None), ("weight_above", "BTC-USD")]
         assert D(api.get("/portfolio-alerts")[1]["last_value"]) == D("0.75")
+
+    def test_a_fall_from_the_high(self, api, monkeypatch):
+        p = folio(api, ("BTC-USD", "1"), cash="100")
+        a = api.post(
+            "/portfolio-alerts", {"portfolio_id": p["id"], "kind": "drawdown_above", "threshold": "0.2"}
+        )
+        day = date(2026, 5, 1)
+        values = [D(200), D(250), D(175)]
+        days = [
+            Day(day + timedelta(days=n), v, inflow=D(200) if n == 0 else D(0)) for n, v in enumerate(values)
+        ]
+        monkeypatch.setattr(limits.past, "history", lambda *_: SimpleNamespace(days=days))
+        with session_factory().begin() as db:
+            assert limits.evaluate(db, db.get(limits.PortfolioAlert, uuid.UUID(a["id"])), datetime.now(UTC))
+        assert float(api.get("/portfolio-alerts")[0]["last_value"]) == pytest.approx(0.3)
 
     def test_unknown_prices_never_fire(self, api):
         i = api.post(

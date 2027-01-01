@@ -44,7 +44,7 @@ PLANS: dict[str, dict[str, int | None]] = {
 # Monthly price in US dollars. These are hypotheses to test with customers; nothing can be bought yet (ADR-0018).
 PRICES: dict[str, int | None] = {"free": 0, "investor": 5, "pro": 15, "advanced": 39, "enterprise": None}
 # A feature belongs to its plan and to every plan after it.
-FEATURES = {"risk_metrics": "investor", "pdf_reports": "investor", "scenario_analysis": "pro"}
+FEATURES = {"risk_metrics": "investor", "pdf_reports": "investor"}
 
 
 def plan_of(db: Session, user_id: uuid.UUID) -> tuple[str, dict[str, int | None]]:

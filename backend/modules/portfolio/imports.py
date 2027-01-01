@@ -339,7 +339,7 @@ def store(
         row.source, row.import_batch_id, row.import_key = "import", batch.id, r.key
         db.add(row)
         # One by one, so that the order of the file is the order of transactions with the same time.
-        db.flush([row])
+        db.flush()
         lines[str(row.id)] = r.line
     try:
         after = records.verify(db, portfolio)
