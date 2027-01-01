@@ -6,6 +6,7 @@ import { useCatalogue, useIndicatorName } from '@/charts/AssetChart'
 import { useT } from '@/i18n'
 import { formatNumber, formatPercent, formatPrice, useDate } from '@/i18n/format'
 import { Badge, Button, Card, Check, ConfirmButton, Dialog, Empty, ErrorNote, Field, IconButton, Input, Load, N, Num, Page, Pager, Select, Table, toast } from '@/ui'
+import { PortfolioLimits } from './PortfolioLimits'
 import { InstrumentSelect, TextLink, TimeframeSelect } from './shared'
 
 type Alert = S['AlertOut']
@@ -143,6 +144,7 @@ export function Alerts() {
           )}
         </Load>
       </Card>
+      <PortfolioLimits />
       <Card title={t('alerts.history')} note={t('alerts.history_note')}>
         <Load q={events} empty={(d) => d.total === 0 && <p className="text-sm text-muted">{t('alerts.no_history')}</p>}>
           {(d) => (

@@ -5,6 +5,7 @@ import type { Answer, Fact } from '@/api/types'
 import { useT } from '@/i18n'
 import { useDate } from '@/i18n/format'
 import { Button, Card, Check, ConfirmButton, Empty, ErrorNote, Field, Input, Load, Page, Select, Table } from '@/ui'
+import { ExportForm } from './portfolios/Export'
 import { AnswerView } from './Research'
 import { TextLink } from './shared'
 
@@ -20,7 +21,8 @@ export function Reports() {
   const make = useSave<S['ReportOut']>(['/reports', '/me/entitlements'], (r) => go(`/reports/${r.id}`))
   return (
     <Page title={t('nav.reports')} intro={t('reports.intro')}>
-      <Card title={t('reports.new')}>
+      <Card title={t('exports.title')} note={t('exports.intro')}><ExportForm /></Card>
+      <Card title={t('reports.new')} note={t('reports.new_note')}>
         <form className="flex flex-wrap items-end gap-3" onSubmit={(e) => { e.preventDefault(); make.mutate({ path: '/reports', body: { ...f, title: f.title || `${code('report', f.kind)} — ${date(new Date(), false)}` } }) }}>
           <Field label={t('common.type')} className="w-56"><Select value={f.kind} onChange={(v) => setF({ ...f, kind: v })} options={KINDS.map((k) => [k, code('report', k)] as const)} /></Field>
           <Field label={t('reports.title')} className="w-72 max-w-full"><Input maxLength={120} placeholder={t('common.optional')} value={f.title} onChange={(e) => setF({ ...f, title: e.target.value })} /></Field>

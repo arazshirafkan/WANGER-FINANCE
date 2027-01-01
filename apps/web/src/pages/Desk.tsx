@@ -29,13 +29,13 @@ export function RiskToday({ s }: { s: RiskStatus }) {
   )
 }
 
-export function Overview() {
+export function Desk() {
   const { t, code } = useT()
   const date = useDate()
   const curve = (start: unknown) => (start ? t('performance.account_curve') : t('performance.equity'))
   const q = useApi<Data>('/overview', { refetchInterval: 30_000 })
   return (
-    <Page title={t('nav.overview')} intro={t('overview.intro')} actions={<LinkButton to="/decisions/new">{t('decisions.new')}</LinkButton>}>
+    <Page title={t('nav.desk')} intro={t('overview.intro')} actions={<LinkButton to="/decisions/new">{t('decisions.new')}</LinkButton>}>
       <Load q={q}>
         {(d) => {
           const steps = [
@@ -73,7 +73,7 @@ export function Overview() {
                 <Card title={t('overview.accounts')}>
                   {d.paper_accounts.length + d.portfolios.length === 0 ? <Empty title={t('overview.no_accounts')} action={<LinkButton to="/paper" variant="secondary">{t('paper.create')}</LinkButton>} /> : (
                     <Table caption={t('overview.accounts')} rows={[...d.paper_accounts.map((a) => ({ ...a, kind: 'paper', total: a.equity, n: a.positions })), ...d.portfolios.map((a) => ({ ...a, kind: 'portfolio', total: a.value, n: a.holdings }))]} id={(a) => a.id} columns={[
-                      { head: t('common.name'), cell: (a) => <TextLink to={a.kind === 'paper' ? `/paper?account=${a.id}` : `/portfolio?id=${a.id}`}>{a.name}</TextLink> },
+                      { head: t('common.name'), cell: (a) => <TextLink to={a.kind === 'paper' ? `/paper?account=${a.id}` : `/portfolios/${a.id}`}>{a.name}</TextLink> },
                       { head: t('common.type'), cell: (a) => code('scope', a.kind) },
                       { head: t('common.value'), end: true, cell: (a) => (a.complete ? <N>{formatMoney(a.total, a.currency)}</N> : <Badge tone="warn">{t('common.price_missing')}</Badge>) },
                       { head: t('common.unrealised'), end: true, cell: (a) => <Pnl value={a.unrealised_pnl} currency={a.currency} /> },

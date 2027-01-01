@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect } from 'react'
+import { createContext, lazy, Suspense, use, useEffect } from 'react'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router'
 import { ApiError, request, setCsrf, type S } from './api/client'
 import { useQuery } from '@tanstack/react-query'
@@ -16,7 +16,14 @@ const Scanner = page(() => import('./pages/Scanner'), 'Scanner')
 const Watchlists = page(() => import('./pages/Watchlists'), 'Watchlists')
 const Alerts = page(() => import('./pages/Alerts'), 'Alerts')
 const CompareBacktests = page(() => import('./pages/Backtest'), 'CompareBacktests')
-const Overview = page(() => import('./pages/Overview'), 'Overview')
+const Dashboard = page(() => import('./pages/Dashboard'), 'Dashboard')
+const Desk = page(() => import('./pages/Desk'), 'Desk')
+const Discover = page(() => import('./pages/Discover'), 'Discover')
+const Analytics = page(() => import('./pages/Analytics'), 'Analytics')
+const Calculators = page(() => import('./pages/Calculators'), 'Calculators')
+const News = page(() => import('./pages/News'), 'News')
+const EconomicCalendar = page(() => import('./pages/Calendar'), 'EconomicCalendar')
+const Admin = page(() => import('./pages/Admin'), 'Admin')
 const Market = page(() => import('./pages/Market'), 'Market')
 const Decisions = page(() => import('./pages/Decisions'), 'Decisions')
 const DecisionPage = page(() => import('./pages/Decisions'), 'DecisionPage')
@@ -29,7 +36,9 @@ const Strategies = page(() => import('./pages/Strategies'), 'Strategies')
 const StrategyPage = page(() => import('./pages/Strategies'), 'StrategyPage')
 const BacktestPage = page(() => import('./pages/Backtest'), 'BacktestPage')
 const Paper = page(() => import('./pages/Paper'), 'Paper')
-const PortfolioPage = page(() => import('./pages/Portfolio'), 'PortfolioPage')
+const Portfolios = page(() => import('./pages/portfolios/List'), 'Portfolios')
+const PortfolioPage = page(() => import('./pages/portfolios/Detail'), 'PortfolioPage')
+const ImportTransactions = page(() => import('./pages/portfolios/Import'), 'ImportTransactions')
 const Research = page(() => import('./pages/Research'), 'Research')
 const ReplayList = page(() => import('./pages/Replay'), 'ReplayList')
 const ReplayPage = page(() => import('./pages/Replay'), 'ReplayPage')
@@ -55,6 +64,12 @@ export function useSession() {
       }
     },
   })
+}
+
+const SignedIn = createContext<S['SessionOut'] | null>(null)
+/** The session of a page that only signed-in people see. Unlike the query it cannot turn empty under a page that is being left. */
+export function useSignedIn() {
+  return use(SignedIn)!
 }
 
 function useDocumentPrefs() {
@@ -92,8 +107,15 @@ export function App() {
           <Route path="reset" element={<EmailLink />} />
           <Route path="verify" element={<EmailLink />} />
           {session.data ? (
-            <Route element={<Shell />}>
-              <Route index element={<Overview />} />
+            <Route element={<SignedIn value={session.data}><Shell /></SignedIn>}>
+              <Route index element={<Dashboard />} />
+              <Route path="desk" element={<Desk />} />
+              <Route path="discover" element={<Discover />} />
+              <Route path="analytics" element={<Analytics />} />
+              <Route path="calculators" element={<Calculators />} />
+              <Route path="news" element={<News />} />
+              <Route path="calendar" element={<EconomicCalendar />} />
+              <Route path="admin" element={<Admin />} />
               <Route path="market" element={<Market />} />
               <Route path="markets" element={<Markets />} />
               <Route path="charts" element={<Charts />} />
@@ -112,7 +134,10 @@ export function App() {
               <Route path="backtests/compare" element={<CompareBacktests />} />
               <Route path="backtests/:id" element={<BacktestPage />} />
               <Route path="paper" element={<Paper />} />
-              <Route path="portfolio" element={<PortfolioPage />} />
+              <Route path="portfolio" element={<Navigate to="/portfolios" replace />} />
+              <Route path="portfolios" element={<Portfolios />} />
+              <Route path="portfolios/:id" element={<PortfolioPage />} />
+              <Route path="portfolios/:id/import" element={<ImportTransactions />} />
               <Route path="research" element={<Research />} />
               <Route path="replay" element={<ReplayList />} />
               <Route path="replay/:id" element={<ReplayPage />} />

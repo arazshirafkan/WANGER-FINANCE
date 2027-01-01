@@ -21,7 +21,7 @@ export const setCsrf = (token: string) => {
   csrf = token
 }
 
-export async function request<T>(method: string, path: string, body?: unknown): Promise<T> {
+async function send(method: string, path: string, body?: unknown): Promise<Response> {
   const form = body instanceof FormData
   let response: Response
   try {
@@ -39,7 +39,24 @@ export async function request<T>(method: string, path: string, body?: unknown): 
     if (response.status === 401 && path !== '/auth/session' && path !== '/auth/login') queryClient.setQueryData(['/auth/session'], null)
     throw new ApiError(response.status, e?.code ?? 'server_error', e?.message ?? response.statusText, e?.field ?? null, e?.params ?? {}, e?.request_id ?? null)
   }
-  return (await response.json()) as T
+  return response
+}
+
+export async function request<T>(method: string, path: string, body?: unknown): Promise<T> {
+  return (await (await send(method, path, body)).json()) as T
+}
+
+/** Ask for a file and hand it to the browser as a download. */
+export async function download(path: string, body: unknown): Promise<string> {
+  const response = await send('POST', path, body)
+  const name = /filename="([^"]+)"/.exec(response.headers.get('content-disposition') ?? '')?.[1] ?? 'wanger-report'
+  const url = URL.createObjectURL(await response.blob())
+  const a = Object.assign(document.createElement('a'), { href: url, download: name })
+  document.body.append(a)
+  a.click()
+  a.remove()
+  setTimeout(() => URL.revokeObjectURL(url), 60_000)
+  return name
 }
 
 export const queryClient = new QueryClient({

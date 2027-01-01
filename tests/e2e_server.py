@@ -41,6 +41,8 @@ os.environ.update(
     WANGER_LOG_LEVEL="WARNING",
     # Every browser shares one address here; the limits themselves are covered by tests/security.
     WANGER_RATE_LIMIT_ENABLED="false",
+    # Browser tests must not depend on other servers. Collecting is covered by tests/integration.
+    WANGER_NEWS_ENABLED="false",
 )
 
 

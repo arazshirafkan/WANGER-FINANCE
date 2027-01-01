@@ -1,18 +1,19 @@
 import { useState } from 'react'
+import { useSearchParams } from 'react-router'
 import { encode } from 'uqr'
 import { queryClient, switchSession, useApi, useSave, type S } from '@/api/client'
-import type { SystemStatus } from '@/api/types'
-import { useSession } from '@/App'
+import type { Plans, SystemStatus } from '@/api/types'
+import { useSignedIn } from '@/App'
 import { usePrefs, useT } from '@/i18n'
 import { formatNumber, useDate } from '@/i18n/format'
-import { Badge, Button, Card, Check, ConfirmButton, Dialog, ErrorNote, Field, Input, Load, N, Page, Select, Stat, Stats, Table, Tabs, toast } from '@/ui'
+import { Badge, Button, Card, Check, ConfirmButton, Dialog, ErrorNote, Field, Input, Load, N, Notice, Page, Select, Stat, Stats, Table, Tabs, toast } from '@/ui'
 import { asOptions, CURRENCIES } from './shared'
 
 const ZONES = Intl.supportedValuesOf('timeZone')
 
 function Profile() {
   const { t, code } = useT()
-  const user = useSession().data!.user
+  const user = useSignedIn().user
   const prefs = usePrefs()
   const [f, setF] = useState({ display_name: user.display_name, locale: user.locale, calendar: user.calendar, timezone: user.timezone, base_currency: user.base_currency, experience: user.experience })
   const save = useSave<S['UserOut']>(['/overview', '/performance', '/journal'], (u) => { queryClient.setQueryData<S['SessionOut']>(['/auth/session'], (s) => s && { ...s, user: u }); toast(t('common.saved')) })
@@ -46,7 +47,7 @@ function QrCode({ text, label }: { text: string; label: string }) {
 
 function TwoFactor() {
   const { t } = useT()
-  const session = useSession().data!
+  const session = useSignedIn()
   const refresh = () => queryClient.refetchQueries({ queryKey: ['/auth/session'] })
   const [password, setPassword] = useState('')
   const [codeText, setCode] = useState('')
@@ -99,7 +100,7 @@ function TwoFactor() {
 function Security() {
   const { t, code } = useT()
   const date = useDate()
-  const session = useSession().data!
+  const session = useSignedIn()
   const [f, setF] = useState({ current_password: '', new_password: '' })
   const sessions = useApi<S['SessionRow'][]>('/me/sessions')
   const identities = useApi<{ id: string; provider: string; email: string | null }[]>('/me/identities')
@@ -148,11 +149,55 @@ function Security() {
   )
 }
 
-function DataPrivacy() {
+function QuietHours() {
+  const { t } = useT()
+  const user = useSignedIn().user
+  const [f, setF] = useState({ on: user.quiet_from !== null, from: String(user.quiet_from ?? 22), to: String(user.quiet_to ?? 7) })
+  const save = useSave<S['UserOut']>([], (u) => { queryClient.setQueryData<S['SessionOut']>(['/auth/session'], (s) => s && { ...s, user: u }); toast(t('common.saved')) })
+  const hours = Array.from({ length: 24 }, (_, h) => [String(h), `${String(h).padStart(2, '0')}:00`] as const)
+  return (
+    <Card title={t('settings.quiet')} note={t('settings.quiet_note')}>
+      <form className="grid gap-3" onSubmit={(e) => { e.preventDefault(); save.mutate({ method: 'PATCH', path: '/me', body: f.on ? { quiet_from: Number(f.from), quiet_to: Number(f.to) } : { quiet_from: 0, quiet_to: 0 } }) }}>
+        <Check label={t('settings.quiet_on')} checked={f.on} onChange={(e) => setF({ ...f, on: e.target.checked })} />
+        {f.on && <div className="flex flex-wrap gap-3"><Field label={t('settings.quiet_from')}><Select value={f.from} onChange={(from) => setF({ ...f, from })} options={hours} /></Field><Field label={t('settings.quiet_to')}><Select value={f.to} onChange={(to) => setF({ ...f, to })} options={hours} /></Field></div>}
+        <ErrorNote error={save.error} />
+        <div><Button type="submit" busy={save.isPending} disabled={f.on && f.from === f.to}>{t('common.save')}</Button></div>
+      </form>
+    </Card>
+  )
+}
+
+/** Limits come from the same table that the server enforces. Nothing can be bought here. */
+function PlansTab() {
   const { t, code } = useT()
-  const session = useSession().data!
-  const status = useApi<{ llm_configured: boolean; model: string | null; is_local: boolean | null }>('/research/status')
   const plan = useApi<{ plan: string; limits: Record<string, number | null>; used_today: Record<string, number> }>('/me/entitlements')
+  const all = useApi<Plans>('/plans')
+  const limit = (v: number | null | undefined) => (v == null ? '∞' : formatNumber(v))
+  return (
+    <>
+      <Notice>{t('plans.pending')}</Notice>
+      <Card title={t('settings.plan')} note={t('settings.plan_note')}>
+        <Load q={plan}>{(p) => <><p className="mb-3 text-sm"><Badge tone="good">{code('plan', p.plan)}</Badge></p><Stats>{Object.entries(p.limits).map(([k, v]) => <Stat key={k} label={code('limit', k)}><N>{k.endsWith('_per_day') ? `${p.used_today[k] ?? 0} / ` : ''}{limit(v)}</N></Stat>)}</Stats></>}</Load>
+      </Card>
+      <Card title={t('plans.compare')} note={t('plans.compare_note')}>
+        <Load q={all}>
+          {(d) => {
+            const first = d.plans[0]!
+            const rows = [{ key: 'price', label: t('plans.price'), cell: (p: (typeof d.plans)[number]) => (p.monthly_usd === null ? t('plans.custom') : `$${p.monthly_usd}`) },
+              ...Object.keys(first.limits).map((k) => ({ key: k, label: code('limit', k), cell: (p: (typeof d.plans)[number]) => limit(p.limits[k]) })),
+              ...Object.keys(first.features).map((k) => ({ key: k, label: code('plan_feature', k), cell: (p: (typeof d.plans)[number]) => t(p.features[k] ? 'common.yes' : 'common.no') }))]
+            return <Table caption={t('plans.compare')} rows={rows} id={(r) => r.key} columns={[{ head: t('plans.item'), cell: (r) => r.label }, ...d.plans.map((p) => ({ head: `${code('plan', p.plan)}${p.plan === d.current ? ` (${t('plans.yours')})` : ''}`, end: true, cell: (r: (typeof rows)[number]) => <N>{r.cell(p)}</N> }))]} />
+          }}
+        </Load>
+      </Card>
+    </>
+  )
+}
+
+function DataPrivacy() {
+  const { t } = useT()
+  const session = useSignedIn()
+  const status = useApi<{ llm_configured: boolean; model: string | null; is_local: boolean | null }>('/research/status')
   const [open, setOpen] = useState(false)
   const [f, setF] = useState({ confirm: '', password: '' })
   const consent = useSave<S['UserOut']>(['/research'], (user) => queryClient.setQueryData<S['SessionOut']>(['/auth/session'], (s) => s && { ...s, user }))
@@ -162,10 +207,9 @@ function DataPrivacy() {
       <Card title={t('settings.ai')} note={t('settings.ai_note')}>
         <p className="text-sm">{!status.data?.llm_configured ? t('settings.ai_off') : status.data.is_local ? t('settings.ai_local', { model: status.data.model ?? '' }) : t('settings.ai_external', { model: status.data.model ?? '' })}</p>
         <Check label={t('settings.ai_consent')} checked={!!session.user.ai_external_consent_at} disabled={consent.isPending} onChange={(e) => consent.mutate({ method: 'PATCH', path: '/me', body: { ai_external_consent: e.target.checked } })} />
+        <Check label={t('settings.ai_portfolio')} checked={!!session.user.ai_portfolio_consent_at} disabled={consent.isPending || !session.user.ai_external_consent_at} onChange={(e) => consent.mutate({ method: 'PATCH', path: '/me', body: { ai_portfolio_consent: e.target.checked } })} />
+        <p className="text-xs text-muted">{t('settings.ai_portfolio_note')}</p>
         <ErrorNote error={consent.error} />
-      </Card>
-      <Card title={t('settings.plan')} note={t('settings.plan_note')}>
-        <Load q={plan}>{(p) => <><p className="mb-3 text-sm"><Badge>{code('plan', p.plan)}</Badge></p><Stats>{Object.entries(p.limits).map(([k, v]) => <Stat key={k} label={code('limit', k)}><N>{k.endsWith('_per_day') ? `${p.used_today[k] ?? 0} / ` : ''}{v === null ? '∞' : formatNumber(v)}</N></Stat>)}</Stats></>}</Load>
       </Card>
       <Card title={t('settings.export')} note={t('settings.export_note')}><a download="wanger-export.json" href="/api/v1/me/export" className="inline-flex min-h-10 items-center rounded-md border border-line-strong px-3.5 text-sm font-medium hover:bg-raised">{t('settings.export_button')}</a></Card>
       <Card title={t('settings.delete')} note={t('settings.delete_note')}>
@@ -210,11 +254,12 @@ function System() {
 
 export function Settings() {
   const { t } = useT()
-  const [tab, setTab] = useState<'profile' | 'security' | 'data' | 'system'>('profile')
+  const [params, setParams] = useSearchParams()
+  const tab = (['security', 'plans', 'data', 'system'] as const).find((x) => x === params.get('tab')) ?? 'profile'
   return (
     <Page title={t('nav.settings')}>
-      <Tabs label={t('nav.settings')} value={tab} onChange={setTab} tabs={[['profile', t('settings.profile')], ['security', t('settings.security')], ['data', t('settings.data')], ['system', t('settings.system_tab')]]} />
-      {tab === 'profile' ? <Profile /> : tab === 'security' ? <Security /> : tab === 'data' ? <DataPrivacy /> : <System />}
+      <Tabs label={t('nav.settings')} value={tab} onChange={(x) => setParams({ tab: x }, { replace: true })} tabs={[['profile', t('settings.profile')], ['security', t('settings.security')], ['plans', t('settings.plans')], ['data', t('settings.data')], ['system', t('settings.system_tab')]]} />
+      {tab === 'profile' ? <><Profile /><QuietHours /></> : tab === 'security' ? <Security /> : tab === 'plans' ? <PlansTab /> : tab === 'data' ? <DataPrivacy /> : <System />}
     </Page>
   )
 }

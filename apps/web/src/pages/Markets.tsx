@@ -56,7 +56,7 @@ export function MacroPanel() {
   )
 }
 
-function Movers({ title, sort, descending }: { title: string; sort: string; descending: boolean }) {
+export function Movers({ title, sort, descending }: { title: string; sort: string; descending: boolean }) {
   const { t, code } = useT()
   const q = useApi<Scan>(`/scanner?timeframe=1d&sort=${sort}&descending=${descending}`)
   return (

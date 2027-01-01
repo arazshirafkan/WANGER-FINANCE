@@ -10,6 +10,7 @@ import { formatNumber, formatPercent, formatPrice, useDate } from '@/i18n/format
 import { Badge, Button, Card, ConfirmButton, Dialog, ErrorNote, Field, IconButton, Input, LinkButton, Load, N, Notice, Num, Page, Scale, Select, Stat, Stats, Tabs, toast } from '@/ui'
 import { AnalysisPanel, QualityPanel, useAnalysis, useBenchmark } from './Analysis'
 import { asOptions, CURRENCIES, Freshness, InstrumentSelect, useInstruments } from './shared'
+import { FundamentalsPanel } from './Fundamentals'
 
 function RegimePanel({ instrument, timeframe }: { instrument: Instrument; timeframe: string }) {
   const { t, code } = useT()
@@ -47,16 +48,16 @@ function RegimePanel({ instrument, timeframe }: { instrument: Instrument; timefr
   )
 }
 
-function CustomInstrument({ open, onClose }: { open: boolean; onClose: () => void }) {
+export function CustomInstrument({ open, onClose }: { open: boolean; onClose: () => void }) {
   const { t, code } = useT()
   const sources = useApi<S['SourceOut'][]>('/market/sources')
-  const [f, setF] = useState({ source_id: '', source_symbol: '', symbol: '', name: '', asset_class: 'stock', quote_currency: 'USD', multiplier: '1', tick_size: '0.01', quantity_step: '1' })
+  const [f, setF] = useState({ source_id: '', source_symbol: '', symbol: '', name: '', asset_class: 'stock', quote_currency: 'USD', multiplier: '1', tick_size: '0.01', quantity_step: '1', country: '', sector: '', isin: '', cik: '' })
   const save = useSave<Instrument>(['/instruments'], () => { toast(t('market.added')); onClose() })
   const set = (k: keyof typeof f) => (v: string) => setF({ ...f, [k]: v })
   const linked = f.source_id !== ''
   return (
     <Dialog title={t('market.add')} open={open} onClose={onClose}>
-      <form className="grid gap-3" onSubmit={(e) => { e.preventDefault(); save.mutate({ path: '/instruments', body: linked ? { source_id: f.source_id, source_symbol: f.source_symbol } : { symbol: f.symbol, name: f.name || f.symbol, asset_class: f.asset_class, quote_currency: f.quote_currency, multiplier: f.multiplier, tick_size: f.tick_size, quantity_step: f.quantity_step } }) }}>
+      <form className="grid gap-3" onSubmit={(e) => { e.preventDefault(); save.mutate({ path: '/instruments', body: linked ? { source_id: f.source_id, source_symbol: f.source_symbol } : { symbol: f.symbol, name: f.name || f.symbol, asset_class: f.asset_class, quote_currency: f.quote_currency, multiplier: f.multiplier, tick_size: f.tick_size, quantity_step: f.quantity_step, country: f.country.toUpperCase() || null, sector: f.sector || null, identifiers: Object.fromEntries((['isin', 'cik'] as const).filter((k) => f[k]).map((k) => [k, f[k]])) } }) }}>
         <Field label={t('market.source')} hint={linked ? t('market.linked_hint') : t('market.unlinked_hint')}>
           <Select value={f.source_id} onChange={set('source_id')} options={[['', t('market.no_source')], ...(sources.data ?? []).filter((s) => s.configured && s.id !== 'fred').map((s) => [s.id, s.name] as const)]} />
         </Field>
@@ -64,11 +65,21 @@ function CustomInstrument({ open, onClose }: { open: boolean; onClose: () => voi
           <div className="grid gap-3 sm:grid-cols-2">
             <Field label={t('common.symbol')}><Input required dir="ltr" value={f.symbol} onChange={(e) => set('symbol')(e.target.value)} /></Field>
             <Field label={t('common.name')}><Input value={f.name} onChange={(e) => set('name')(e.target.value)} /></Field>
-            <Field label={t('common.type')}><Select value={f.asset_class} onChange={set('asset_class')} options={(['crypto', 'forex', 'stock', 'etf', 'index', 'commodity', 'future'] as const).map((a) => [a, code('asset', a)] as const)} /></Field>
+            <Field label={t('common.type')}><Select value={f.asset_class} onChange={set('asset_class')} options={(['stock', 'etf', 'fund', 'bond', 'government', 'crypto', 'forex', 'index', 'commodity', 'future', 'other'] as const).map((a) => [a, code('asset', a)] as const)} /></Field>
             <Field label={t('common.currency')}><Select value={f.quote_currency} onChange={set('quote_currency')} options={asOptions(CURRENCIES)} /></Field>
             <Field label={t('market.multiplier')}><Num required value={f.multiplier} onChange={set('multiplier')} /></Field>
             <Field label={t('market.tick')}><Num required value={f.tick_size} onChange={set('tick_size')} /></Field>
             <Field label={t('market.step')}><Num required value={f.quantity_step} onChange={set('quantity_step')} /></Field>
+            <details className="sm:col-span-2">
+              <summary className="min-h-10 cursor-pointer py-2 text-sm font-medium">{t('market.identifiers')}</summary>
+              <p className="mb-2 text-xs text-muted">{t('market.identifiers_hint')}</p>
+              <div className="grid gap-3 sm:grid-cols-2">
+                <Field label={t('identifier.isin')}><Input dir="ltr" maxLength={12} value={f.isin} onChange={(e) => set('isin')(e.target.value)} /></Field>
+                <Field label={t('identifier.cik')}><Input dir="ltr" maxLength={10} value={f.cik} onChange={(e) => set('cik')(e.target.value)} /></Field>
+                <Field label={t('discover.country')} hint={t('market.country_hint')}><Input dir="ltr" pattern="[A-Za-z]{2}" maxLength={2} value={f.country} onChange={(e) => set('country')(e.target.value)} /></Field>
+                <Field label={t('discover.sector')}><Input maxLength={60} value={f.sector} onChange={(e) => set('sector')(e.target.value)} /></Field>
+              </div>
+            </details>
           </div>
         )}
         <ErrorNote error={save.error} />
@@ -117,7 +128,7 @@ function QuoteHeader({ instrument }: { instrument: Instrument }) {
   )
 }
 
-const TABS = ['analysis', 'regime', 'quality', 'contract'] as const
+const TABS = ['analysis', 'fundamentals', 'regime', 'quality', 'contract'] as const
 type Tab = (typeof TABS)[number]
 
 export function Market() {
@@ -159,12 +170,17 @@ export function Market() {
             </Card>
             {instrument.source_id && <Tabs label={instrument.symbol} value={tab} onChange={(x) => set('tab', x)} tabs={TABS.map((x) => [x, code('asset_tab', x)] as const)} />}
             {instrument.source_id && tab === 'analysis' && <AnalysisPanel q={analysis} />}
+            {instrument.source_id && tab === 'fundamentals' && <FundamentalsPanel instrument={instrument} />}
             {instrument.source_id && tab === 'regime' && <RegimePanel instrument={instrument} timeframe={config.timeframe} />}
             {instrument.source_id && tab === 'quality' && <QualityPanel instrument={instrument} timeframe={config.timeframe} />}
             {(tab === 'contract' || !instrument.source_id) && <Card title={t('market.contract')}>
               <Stats>
                 <Stat label={t('common.type')}>{code('asset', instrument.asset_class)}</Stat>
                 <Stat label={t('market.exchange')}>{instrument.exchange_name}</Stat>
+                {instrument.country && <Stat label={t('discover.country')}>{instrument.country}</Stat>}
+                {instrument.sector && <Stat label={t('discover.sector')}>{code('sector', instrument.sector)}</Stat>}
+                {instrument.industry && <Stat label={t('discover.industry')}><bdi>{instrument.industry}</bdi></Stat>}
+                {Object.entries(instrument.identifiers).map(([k, v]) => <Stat key={k} label={code('identifier', k)}><N>{v}</N></Stat>)}
                 <Stat label={t('market.multiplier')}><N>{formatNumber(instrument.multiplier)}</N></Stat>
                 <Stat label={t('market.tick')}><N>{formatNumber(instrument.tick_size, { maximumFractionDigits: 12 })}</N></Stat>
                 <Stat label={t('market.step')}><N>{formatNumber(instrument.quantity_step, { maximumFractionDigits: 12 })}</N></Stat>

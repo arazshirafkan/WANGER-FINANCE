@@ -1,22 +1,28 @@
 import clsx from 'clsx'
-import { BarChart3, Bell, BellRing, BookOpenText, BriefcaseBusiness, CandlestickChart, ClipboardCheck, FileText, FlaskConical, Gauge, Globe2, GraduationCap, History, LayoutDashboard, LayoutGrid, LogOut, Menu, Moon, NotebookPen, PlayCircle, ScanSearch, Search, Settings as Cog, Star, Sun } from 'lucide-react'
+import { BarChart3, Bell, BellRing, BookOpenText, BriefcaseBusiness, Calculator, CalendarDays, CandlestickChart, ChartPie, ClipboardCheck, Compass, FileText, FlaskConical, Gauge, Globe2, GraduationCap, History, LayoutDashboard, LayoutGrid, LogOut, Menu, Moon, Newspaper, NotebookPen, PlayCircle, ScanSearch, Search, Settings as Cog, ShieldCheck, Star, Sun, Wrench } from 'lucide-react'
 import { Suspense, useEffect, useMemo, useRef, useState } from 'react'
-import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router'
+import { Link, NavLink, Outlet, useLocation } from 'react-router'
 import { queryClient, switchSession, useApi, useSave, type S } from './api/client'
 import { usePrefs, useT } from './i18n'
 import { formatMoney, formatNumber, formatPrice, useDate } from './i18n/format'
 import { Failure } from './Failure'
 import { Palette } from './Palette'
+import { limitText } from './limits'
 import { Dialog, Empty, IconButton, Load } from './ui'
 
 const GROUPS = [
-  ['nav.g_overview', [['/', 'nav.overview', LayoutDashboard]]],
-  ['nav.g_markets', [['/markets', 'nav.markets', Globe2], ['/market', 'nav.market', CandlestickChart], ['/charts', 'nav.charts', LayoutGrid], ['/scanner', 'nav.scanner', ScanSearch], ['/watchlists', 'nav.watchlists', Star], ['/alerts', 'nav.alerts', BellRing]]],
-  ['nav.g_decide', [['/decisions', 'nav.decisions', ClipboardCheck], ['/risk', 'nav.risk', Gauge]]],
-  ['nav.g_practise', [['/paper', 'nav.paper', PlayCircle], ['/portfolio', 'nav.portfolio', BriefcaseBusiness], ['/strategies', 'nav.strategies', FlaskConical]]],
+  ['nav.g_overview', [['/', 'nav.overview', LayoutDashboard], ['/desk', 'nav.desk', Gauge]]],
+  ['nav.g_invest', [['/portfolios', 'nav.portfolio', BriefcaseBusiness], ['/analytics', 'nav.analytics', ChartPie], ['/calculators', 'nav.calculators', Calculator]]],
+  ['nav.g_markets', [['/markets', 'nav.markets', Globe2], ['/discover', 'nav.discover', Compass], ['/market', 'nav.market', CandlestickChart], ['/charts', 'nav.charts', LayoutGrid], ['/scanner', 'nav.scanner', ScanSearch], ['/watchlists', 'nav.watchlists', Star], ['/alerts', 'nav.alerts', BellRing]]],
+  ['nav.g_research', [['/news', 'nav.news', Newspaper], ['/calendar', 'nav.calendar', CalendarDays], ['/research', 'nav.research', Search]]],
+  ['nav.g_practise', [['/paper', 'nav.paper', PlayCircle], ['/decisions', 'nav.decisions', ClipboardCheck], ['/risk', 'nav.risk', ShieldCheck], ['/strategies', 'nav.strategies', FlaskConical]]],
   ['nav.g_review', [['/journal', 'nav.journal', NotebookPen], ['/performance', 'nav.performance', BarChart3], ['/replay', 'nav.replay', History], ['/learning', 'nav.learning', GraduationCap]]],
-  ['nav.g_research', [['/research', 'nav.research', Search], ['/reports', 'nav.reports', FileText], ['/settings', 'nav.settings', Cog]]],
+  ['nav.g_account', [['/reports', 'nav.reports', FileText], ['/settings', 'nav.settings', Cog], ['/admin', 'nav.admin', Wrench]]],
 ] as const
+/** Shown only to administrators. The server checks the role itself on every call. */
+const ADMIN = '/admin'
+
+const useAdmin = () => useApi<S['SessionOut']>('/auth/session', { staleTime: Infinity }).data?.user.role === 'admin'
 
 export function Logo() {
   return (
@@ -28,13 +34,14 @@ export function Logo() {
 
 function Nav() {
   const { t } = useT()
+  const admin = useAdmin()
   return (
     <nav aria-label={t('nav.label')} className="grid gap-4">
       {GROUPS.map(([group, items]) => (
         <div key={group}>
           <p className="px-3 pb-1 text-xs text-muted">{t(group)}</p>
           <ul>
-            {items.map(([to, label, Icon]) => (
+            {items.filter(([to]) => to !== ADMIN || admin).map(([to, label, Icon]) => (
               <li key={to}>
                 <NavLink to={to} end={to === '/'} className={({ isActive }) => clsx('flex min-h-10 items-center gap-3 rounded-md border-s-2 px-3 text-sm', isActive ? 'border-brass bg-raised font-semibold' : 'border-transparent text-muted hover:bg-raised hover:text-ink')}>
                   <Icon size={17} aria-hidden /> {t(label)}
@@ -55,9 +62,9 @@ function Notifications() {
   const list = useApi<S['ListOut']>('/notifications', { refetchInterval: 30_000 })
   const read = useSave(['/notifications'])
   const link = (n: S['NotificationOut']) =>
-    n.params.run_id ? `/backtests/${n.params.run_id}` : n.params.trade_id ? `/journal/${n.params.trade_id}` : n.params.account_id ? '/paper' : n.kind === 'new_insight' ? '/learning' : n.kind === 'alert_triggered' ? `/market?i=${String(n.params.instrument_id)}` : null
+    n.params.run_id ? `/backtests/${n.params.run_id}` : n.params.trade_id ? `/journal/${n.params.trade_id}` : n.params.account_id ? '/paper' : n.kind === 'portfolio_alert' ? `/portfolios/${String(n.params.portfolio_id)}` : n.kind === 'new_insight' ? '/learning' : n.kind === 'alert_triggered' ? `/market?i=${String(n.params.instrument_id)}` : null
   const text = (n: S['NotificationOut']) =>
-    code('notification', n.kind, {
+    n.kind === 'portfolio_alert' ? limitText(n.params, code) : code('notification', n.kind, {
       ...n.params, side: code('side', n.params.side as string), price: formatPrice(n.params.price as string), quantity: formatNumber(n.params.quantity as string),
       pnl: formatMoney(n.params.pnl as string, n.params.currency as string, true), insight: code('insight_name', n.params.code as string),
     })
@@ -96,14 +103,14 @@ export function Shell() {
   const [menu, setMenu] = useState(false)
   const main = useRef<HTMLElement>(null)
   const saveUser = useSave<S['UserOut']>([], (user) => queryClient.setQueryData<S['SessionOut']>(['/auth/session'], (s) => s && { ...s, user }))
-  const go = useNavigate()
   // The page stays in the address for the next sign-in; the root would show the public page instead.
-  const logout = useSave([], () => { if (pathname === '/') void go('/login'); switchSession(null) })
+  const logout = useSave([], () => { if (pathname === '/') location.replace('/login'); else switchSession(null) })
   useEffect(() => {
     setMenu(false) // eslint-disable-line react-hooks/set-state-in-effect -- the menu belongs to the page just left
     scrollTo(0, 0)
   }, [pathname])
-  const pages = useMemo(() => GROUPS.flatMap(([, items]) => items.map(([to, label]) => [to, t(label)] as const)), [locale]) // eslint-disable-line react-hooks/exhaustive-deps -- `t` changes with the language
+  const admin = useAdmin()
+  const pages = useMemo(() => GROUPS.flatMap(([, items]) => items.filter(([to]) => to !== ADMIN || admin).map(([to, label]) => [to, t(label)] as const)), [locale, admin]) // eslint-disable-line react-hooks/exhaustive-deps -- `t` changes with the language
   const dark = document.documentElement.dataset.theme === 'dark'
   const other = locale === 'fa' ? 'en' : 'fa'
   return (

@@ -108,3 +108,41 @@ export interface RiskAnalytics {
   average_correlation: number | null; diversification_ratio: number | null; tail: Tail[]; holdings: { symbol: string; weight: number; value: string; risk_share: number; annual_volatility: number }[]
   benchmark: { symbol: string; beta: number | null; correlation: number | null; [k: string]: unknown } | null; foreign_currencies: string[]; limitations: string[]; worst_day: number; best_day: number; missing: string[]
 }
+
+export type Transaction = S['TransactionOut']
+export interface Figure { value: number | null; n: number; reason: string | null }
+export interface History {
+  status: 'ok' | 'no_transactions'; currency: string; period: string; method: string; carried_days: number; missing: string[]; issues: { code: string; [k: string]: unknown }[]; first_day?: string
+  result?: { start: string; end: string; start_value: string; end_value: string; net_flow: string; gain: string; twr: Figure; twr_annual: Figure; mwr: Figure; mwr_period: Figure; shortened: boolean }
+  benchmark?: { id: string; symbol: string; status: string; return: number | null; excess: number | null } | null
+  curve?: { day: string; value: string | null; contributed: string; index: number | null; benchmark: number | null }[]
+  periods?: { period: string; twr: Figure; gain: string | null; start: string; end: string }[]
+  risk?: Record<string, Figure> | null; risk_reason?: string | null; worst_drawdown?: Record<string, unknown> | null; current_drawdown?: number | null
+  monthly?: { year: number; month: number; return: number | null }[]; drawdown?: { day: string; depth: number }[]
+}
+export interface Wealth {
+  currency: string; as_of: string; complete: boolean; missing: string[]; value: string | null; cost: string; unrealised_pnl: string | null; realised_pnl: string; income: string; costs: string; contributed: string; cash: string; total_pnl: string | null
+  portfolios: { id: string; name: string; currency: string; value: string | null; total_pnl: string | null; value_in_currency: string | null; day_gain: string | null; day_return: Figure | null; complete: boolean; holdings: number; missing: string[] }[]
+  holdings: { instrument_id: string; symbol: string; name: string; asset_class: string; value: string | null; cost: string; freshness: string; price: string | null; quote_currency: string; pnl: string | null; pnl_share: string | null; weight: string | null }[]
+  allocation: Record<string, Slice[]>
+}
+export interface Lots {
+  currency: string; method: string
+  open: { instrument_id: string; symbol: string; account: string; opened_at: string | null; quantity: string; cost: string }[]
+  closed: { instrument_id: string; symbol: string; account: string; opened_at: string | null; closed_at: string; quantity: string; proceeds: string; cost: string; pnl: string; transaction_id: string }[]
+}
+export interface PortfolioAnalysis {
+  currency: string; complete: boolean; missing: string[]; allocation: Record<string, Slice[]>; funds: string[]; exposure: Exposure | null
+  correlation: { keys: string[]; matrix: (number | null)[][]; samples: number[][]; unavailable: string[]; window_days: number }
+  income: { currency: string; total: string; last_12_months: string; months: { month: string; amount: string }[]; by_instrument: { instrument_id: string | null; symbol: string | null; amount: string }[] }
+}
+export interface Fundamentals {
+  status: 'ok' | 'not_applicable' | 'not_configured' | 'unavailable'; error?: string | null; currency: string; retrieved_at: string; last_filing: { form: string; filed_on: string; accession: string }; filings_url: string
+  price: string | null; price_at?: string; freshness: string; market_cap: string | null
+  trailing: Record<string, { value: string; ends_on: string; basis: string }>; balance: Record<string, { value: string; on: string }>; years: Record<string, string | number | null>[]
+  ratios: { key: string; formula: string; value: string | null; percent: boolean }[]
+}
+export interface CalcField { name: string; kind: 'money' | 'percent' | 'number' | 'rate' | 'date' | 'rows' | 'text' | 'flag'; example: string | Record<string, string>[]; optional: boolean; minimum: string | null; above: boolean; maximum: string | null; columns: CalcField[] }
+export interface CalcResult { key: string; kind: string; value: string | null | Record<string, string>[] }
+export interface Calculator { name: string; formula: string; fields: CalcField[]; example: CalcResult[] }
+export interface Plans { current: string; payment_active: boolean; plans: { plan: string; monthly_usd: number | null; limits: Record<string, number | null>; features: Record<string, boolean> }[] }

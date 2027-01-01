@@ -6,7 +6,7 @@ import { Bars } from '@/charts'
 import { useT, type Key } from '@/i18n'
 import { formatMoney, formatNumber, formatPercent, formatPrice } from '@/i18n/format'
 import { Badge, Button, Card, Check, ConfirmButton, Dialog, Empty, ErrorNote, Field, Input, Load, N, Notice, Num, Page, Pnl, Scale, Select, Stat, Stats, Table, Tabs, toast } from '@/ui'
-import { RiskToday } from './Overview'
+import { RiskToday } from './Desk'
 import { MarginCard, RiskAnalyticsCard, VolatilityCard } from './RiskTools'
 import { asOptions, CURRENCIES, InstrumentSelect, toTick, useInstruments, useProfiles } from './shared'
 
@@ -151,41 +151,49 @@ const PRESETS = [
   ['rally', { crypto: '0.3', stock: '0.12', etf: '0.1', index: '0.1', '*': '0.03' }],
 ] as const
 
+/** What a fall in prices would do to the holdings of today. `scope` is "portfolio/ID" or "paper/ID". */
+export function StressCard({ scope }: { scope: string }) {
+  const { t, code } = useT()
+  const [shock, setShock] = useState('-20')
+  const stress = useSave<{ currency: string; total_pnl: string; equity_after: string | null; fraction: string | null; rows: { key: string; shock: string; pnl: string }[]; complete: boolean }>([])
+  return (
+    <Card title={t('risk.stress')} note={t('risk.stress_note')}>
+      <form className="flex flex-wrap items-end gap-3" onSubmit={(e) => { e.preventDefault(); const [kind, scope_id] = scope.split('/'); stress.mutate({ path: '/risk/stress', body: { scope: kind, scope_id, shocks: { '*': frac(shock) } } }) }}>
+        <Field label={t('risk.shock')} className="w-40"><Num required value={shock} onChange={setShock} /></Field>
+        {['-10', '-20', '-35'].map((x) => <Button key={x} variant="ghost" onClick={() => setShock(x)}><N>{x}%</N></Button>)}
+        <Button type="submit" busy={stress.isPending}>{t('risk.run_stress')}</Button>
+      </form>
+      <div className="mt-3 flex flex-wrap items-center gap-2 text-sm" role="group" aria-label={t('risk.presets')}>
+        <span className="text-muted">{t('risk.presets')}</span>
+        {PRESETS.map(([k, shocks]) => <Button key={k} variant="secondary" disabled={stress.isPending} onClick={() => { const [kind, scope_id] = scope.split('/'); stress.mutate({ path: '/risk/stress', body: { scope: kind, scope_id, shocks } }) }}>{code('stress', k)}</Button>)}
+      </div>
+      <p className="mt-1 text-xs text-muted">{t('risk.presets_note')}</p>
+      <ErrorNote error={stress.error} />
+      {stress.data && (
+        <div className="mt-4 grid gap-3" role="status">
+          <Stats><Stat label={t('risk.stress_total')} note={formatPercent(stress.data.fraction, 1, true)}><Pnl value={stress.data.total_pnl} currency={stress.data.currency} /></Stat><Stat label={t('risk.equity_after')}><N>{formatMoney(stress.data.equity_after, stress.data.currency)}</N></Stat></Stats>
+          <Table caption={t('risk.stress')} rows={stress.data.rows} id={(r) => r.key} columns={[{ head: t('common.instrument'), cell: (r) => <N>{r.key}</N> }, { head: t('risk.shock'), end: true, cell: (r) => <N>{formatPercent(r.shock, 0, true)}</N> }, { head: t('common.pnl'), end: true, cell: (r) => <Pnl value={r.pnl} currency={stress.data!.currency} /> }]} />
+        </div>
+      )}
+    </Card>
+  )
+}
+
 function ExposureTab() {
   const { t, code } = useT()
   const scopes = useApi<{ scope: string; id: string; name: string }[]>('/risk/scopes')
   const [pick, setPick] = useState('')
-  const [shock, setShock] = useState('-20')
   const first = scopes.data?.[0]
   const value = pick || (first ? `${first.scope}/${first.id}` : '')
   const q = useApi<{ exposure: Exposure; currency: string; complete: boolean; equity: string | null }>(value ? `/risk/exposure/${value}` : null)
-  const stress = useSave<{ currency: string; total_pnl: string; equity_after: string | null; fraction: string | null; rows: { key: string; shock: string; pnl: string }[]; complete: boolean }>([])
   return (
     <Load q={scopes} empty={<Empty title={t('risk.no_scopes')}>{t('risk.no_scopes_body')}</Empty>}>
       {(list) => (
         <>
-          <div className="w-full sm:w-80"><Field label={t('risk.scope')}><Select value={value} onChange={(v) => { setPick(v); stress.reset() }} options={list.map((s) => [`${s.scope}/${s.id}`, `${s.name} (${code('scope', s.scope)})`] as const)} /></Field></div>
+          <div className="w-full sm:w-80"><Field label={t('risk.scope')}><Select value={value} onChange={setPick} options={list.map((s) => [`${s.scope}/${s.id}`, `${s.name} (${code('scope', s.scope)})`] as const)} /></Field></div>
           <Card title={t('risk.exposure')}><Load q={q}>{(d) => <>{!d.complete && <div className="mb-3"><Notice tone="warn">{t('risk.incomplete')}</Notice></div>}<ExposureView e={d.exposure} currency={d.currency} /></>}</Load></Card>
           {value && <RiskAnalyticsCard scope={value} />}
-          <Card title={t('risk.stress')} note={t('risk.stress_note')}>
-            <form className="flex flex-wrap items-end gap-3" onSubmit={(e) => { e.preventDefault(); const [scope, scope_id] = value.split('/'); stress.mutate({ path: '/risk/stress', body: { scope, scope_id, shocks: { '*': frac(shock) } } }) }}>
-              <Field label={t('risk.shock')} className="w-40"><Num required value={shock} onChange={setShock} /></Field>
-              {['-10', '-20', '-35'].map((x) => <Button key={x} variant="ghost" onClick={() => setShock(x)}><N>{x}%</N></Button>)}
-              <Button type="submit" busy={stress.isPending}>{t('risk.run_stress')}</Button>
-            </form>
-            <div className="mt-3 flex flex-wrap items-center gap-2 text-sm" role="group" aria-label={t('risk.presets')}>
-              <span className="text-muted">{t('risk.presets')}</span>
-              {PRESETS.map(([k, shocks]) => <Button key={k} variant="secondary" disabled={stress.isPending} onClick={() => { const [scope, scope_id] = value.split('/'); stress.mutate({ path: '/risk/stress', body: { scope, scope_id, shocks } }) }}>{code('stress', k)}</Button>)}
-            </div>
-            <p className="mt-1 text-xs text-muted">{t('risk.presets_note')}</p>
-            <ErrorNote error={stress.error} />
-            {stress.data && (
-              <div className="mt-4 grid gap-3" role="status">
-                <Stats><Stat label={t('risk.stress_total')} note={formatPercent(stress.data.fraction, 1, true)}><Pnl value={stress.data.total_pnl} currency={stress.data.currency} /></Stat><Stat label={t('risk.equity_after')}><N>{formatMoney(stress.data.equity_after, stress.data.currency)}</N></Stat></Stats>
-                <Table caption={t('risk.stress')} rows={stress.data.rows} id={(r) => r.key} columns={[{ head: t('common.instrument'), cell: (r) => <N>{r.key}</N> }, { head: t('risk.shock'), end: true, cell: (r) => <N>{formatPercent(r.shock, 0, true)}</N> }, { head: t('common.pnl'), end: true, cell: (r) => <Pnl value={r.pnl} currency={stress.data!.currency} /> }]} />
-              </div>
-            )}
-          </Card>
+          {value && <StressCard key={value} scope={value} />}
         </>
       )}
     </Load>

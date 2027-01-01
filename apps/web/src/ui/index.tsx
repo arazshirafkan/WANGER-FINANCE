@@ -100,7 +100,7 @@ export function ErrorNote({ error }: { error: ApiError | null | undefined }) {
   const { t, code } = useT()
   if (!error) return null
   const params = Object.fromEntries(
-    Object.entries(error.params).map(([k, v]) => [k, Array.isArray(v) ? v.map((x) => code('check', String(x))).join('، ') : k === 'limit_key' ? code('limit', String(v)) : v]),
+    Object.entries(error.params).map(([k, v]) => [k, Array.isArray(v) ? v.map((x) => code('check', String(x))).join('، ') : k === 'limit_key' ? code('limit', String(v)) : k === 'feature' ? code('plan_feature', String(v)) : k === 'plan' ? code('plan', String(v)) : v]),
   )
   return (
     <Notice tone="bad" role="alert">
