@@ -17,6 +17,12 @@ from backend.adapters.market import (
     KrakenProvider,
     TwelveDataProvider,
 )
+from backend.adapters.official import (
+    BureauOfEconomicAnalysis,
+    EuropeanCentralBank,
+    FederalReserve,
+    SecurityAndExchangeCommission,
+)
 
 pytestmark = pytest.mark.external
 
@@ -37,6 +43,23 @@ def test_candles_and_quote(provider, symbol, timeframe, days):
     assert all(c.low <= min(c.open, c.close) <= max(c.open, c.close) <= c.high for c in candles)
     assert [c.ts for c in candles] == sorted({c.ts for c in candles})
     assert p.get_quote(symbol).last > 0
+
+
+def test_publishers():
+    """Headlines and dates of each official publisher. Company filings need the operator's contact address."""
+    now = datetime.now(UTC)
+    for publisher in (FederalReserve(), EuropeanCentralBank(), SecurityAndExchangeCommission(None)):
+        headlines = publisher.headlines()
+        assert headlines and all(h.title and h.url.startswith("https://") for h in headlines)
+        assert all(h.published_at < now + timedelta(days=1) for h in headlines)
+    for calendar in (FederalReserve(), BureauOfEconomicAnalysis()):
+        assert any(e.starts_at > now - timedelta(days=60) for e in calendar.events())
+
+
+@pytest.mark.skipif(not os.environ.get("WANGER_SEC_CONTACT"), reason="the SEC asks for a contact address")
+def test_company_facts():
+    facts = SecurityAndExchangeCommission(os.environ["WANGER_SEC_CONTACT"]).company_facts("0000320193")
+    assert len(facts) > 100
 
 
 def test_reference_rate():

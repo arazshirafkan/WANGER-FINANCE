@@ -16,6 +16,7 @@ test('the whole path from sign-up to export', async ({ page }) => {
   })
 
   await test.step('set risk limits', async () => {
+    await page.getByRole('link', { name: 'Trading desk' }).first().click()
     await page.getByRole('link', { name: 'Set your risk limits' }).click()
     await page.getByRole('button', { name: 'Create risk profile' }).first().click()
     await page.getByRole('dialog').getByRole('button', { name: 'Save' }).click()
@@ -23,18 +24,26 @@ test('the whole path from sign-up to export', async ({ page }) => {
   })
 
   await test.step('2. create a portfolio and 3. add an instrument', async () => {
-    await page.getByRole('link', { name: 'Portfolio', exact: true }).click()
+    await page.getByRole('link', { name: 'Portfolios', exact: true }).click()
     await page.getByRole('button', { name: 'New portfolio' }).first().click()
     const dialog = page.getByRole('dialog')
     await dialog.getByLabel('Name').fill('Long term')
     await dialog.getByRole('button', { name: 'New portfolio' }).click()
-    await page.getByRole('button', { name: 'Add holding' }).first().click()
+    await expect(page.getByRole('heading', { name: 'Long term', level: 1 })).toBeVisible()
+    await page.getByRole('button', { name: 'Transactions', exact: true }).click()
+    await page.getByRole('button', { name: 'Add transaction' }).first().click()
+    await dialog.getByLabel('Type').selectOption('deposit')
+    await dialog.getByLabel('Amount').fill('30000')
+    await dialog.getByRole('button', { name: 'Add transaction' }).click()
+    await expect(dialog).toBeHidden()
+    await page.getByRole('button', { name: 'Add transaction' }).first().click()
     await dialog.getByLabel('Instrument').selectOption({ label: 'BTC-USD — Bitcoin / US dollar' })
     await dialog.getByLabel('Quantity').fill('0.5')
-    await dialog.getByLabel('Average cost').fill('40000')
-    await dialog.getByRole('button', { name: 'Save' }).click()
+    await dialog.getByLabel('Price (USD)').fill('40000')
+    await dialog.getByRole('button', { name: 'Add transaction' }).click()
+    await expect(page.getByRole('cell', { name: '20,000.00 USD' })).toBeVisible()
+    await page.getByRole('button', { name: 'Holdings', exact: true }).click()
     await expect(page.getByRole('region', { name: 'Holdings' }).getByText('BTC-USD')).toBeVisible()
-    await expect(page.getByText('20,000.00 USD')).toBeVisible()
   })
 
   const planUrl = await test.step('4. write a decision and 5. validate its risk', async () => {

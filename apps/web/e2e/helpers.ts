@@ -63,3 +63,14 @@ export async function instrument(page: Page, symbol: string) {
   const list = await api<{ id: string; symbol: string }[]>(page, 'GET', '/instruments')
   return list.find((i) => i.symbol === symbol)!.id
 }
+
+export const daysAgo = (n: number) => new Date(Date.now() - n * 86_400_000).toISOString()
+
+/** A portfolio with a deposit and holdings bought 40 days ago. */
+export async function portfolio(page: Page, holdings: [symbol: string, quantity: string, price: string][], cash = '1000', name = 'Core') {
+  const p = await api<{ id: string }>(page, 'POST', '/portfolios', { name, currency: 'USD' })
+  const spent = holdings.reduce((sum, [, q, x]) => sum + Number(q) * Number(x), 0)
+  await api(page, 'POST', `/portfolios/${p.id}/transactions`, { type: 'deposit', amount: String(Number(cash) + spent), currency: 'USD', traded_at: daysAgo(41) })
+  for (const [symbol, quantity, price] of holdings) await api(page, 'POST', `/portfolios/${p.id}/transactions`, { type: 'buy', instrument_id: await instrument(page, symbol), quantity, price, traded_at: daysAgo(40) })
+  return p.id
+}

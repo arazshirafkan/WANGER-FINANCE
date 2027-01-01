@@ -1,25 +1,29 @@
 import { readdirSync } from 'node:fs'
 import AxeBuilder from '@axe-core/playwright'
-import { api, expect, instrument, register, test } from './helpers'
+import { api, expect, instrument, portfolio, register, test } from './helpers'
 
-const PAGES = ['/', '/markets', '/market', '/charts', '/scanner', '/watchlists', '/alerts', '/decisions', '/decisions/new', '/risk', '/paper', '/portfolio', '/strategies', '/strategies/new', '/journal', '/journal/import', '/performance', '/replay', '/learning', '/learning/overfitting', '/research', '/reports', '/settings']
+const PAGES = ['/', '/desk', '/discover', '/news', '/calendar', '/calculators', '/calculators?c=xirr', '/calculators?c=rebalancing', '/analytics', '/portfolios', '/settings?tab=plans', '/settings?tab=data', '/admin', '/markets', '/market', '/charts', '/scanner', '/watchlists', '/alerts', '/decisions', '/decisions/new', '/risk', '/paper', '/strategies', '/strategies/new', '/journal', '/journal/import', '/performance', '/replay', '/learning', '/learning/overfitting', '/research', '/reports', '/settings']
+
+/** Filled in before each test, because they hold the id of the portfolio. */
+let pages: string[] = []
 
 test.beforeEach(async ({ page }, info) => {
   if (info.title.startsWith('visitors')) return
   await register(page)
   const btc = await instrument(page, 'BTC-USD')
   await api(page, 'POST', '/risk/profiles', { name: 'Main', account_equity: '10000' })
-  await api(page, 'POST', '/portfolios', { name: 'Core', currency: 'USD', cash: '100' })
+  const id = await portfolio(page, [['BTC-USD', '0.1', '40000'], ['ETH-USD', '1', '2000']])
+  pages = [...PAGES, `/portfolios/${id}/import`, ...['holdings', 'transactions', 'performance', 'allocation', 'risk', 'lots', 'rebalance', 'records', 'settings'].map((x) => `/portfolios/${id}?tab=${x}`)]
   await api(page, 'POST', '/paper/accounts', { name: 'Practice', initial_balance: '10000' })
   for (const [i, exit] of ['110', '95', '104'].entries()) await api(page, 'POST', '/journal/trades', { instrument_id: btc, direction: 'long', quantity: '2', entry_price: '100', exit_price: exit, stop_loss: '96', opened_at: `2026-11-0${i + 2}T10:00:00Z`, closed_at: `2026-11-0${i + 3}T10:00:00Z` })
 })
 
 for (const [locale, theme] of [['en', 'light'], ['fa', 'dark']] as const) {
   test(`every page is accessible and complete (${locale}, ${theme})`, async ({ page }) => {
-    test.setTimeout(150_000)
+    test.setTimeout(240_000)
     await page.emulateMedia({ colorScheme: theme })
     await api(page, 'PATCH', '/me', { locale, calendar: locale === 'fa' ? 'persian' : 'gregorian' })
-    for (const path of PAGES) {
+    for (const path of pages) {
       await page.goto(path)
       await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
       await page.waitForLoadState('networkidle')
@@ -34,8 +38,9 @@ for (const [locale, theme] of [['en', 'light'], ['fa', 'dark']] as const) {
 }
 
 test('nothing overflows on a phone and the menu works', async ({ page }) => {
+  test.setTimeout(150_000)
   await page.setViewportSize({ width: 360, height: 740 })
-  for (const path of PAGES) {
+  for (const path of pages) {
     await page.goto(path)
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
     await page.waitForLoadState('networkidle')

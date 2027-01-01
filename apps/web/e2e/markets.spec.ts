@@ -1,4 +1,4 @@
-import { api, expect, instrument, register, test } from './helpers'
+import { api, expect, instrument, portfolio, register, test } from './helpers'
 
 const BTC = 'BTC-USD — Bitcoin / US dollar'
 
@@ -104,22 +104,22 @@ test('two charts are saved as a layout', async ({ page }) => {
 
 test('a portfolio is measured and rebalanced on paper only', async ({ page }) => {
   await register(page)
-  const p = await api<{ id: string }>(page, 'POST', '/portfolios', { name: 'Core', currency: 'USD', cash: '1000' })
-  for (const [symbol, quantity] of [['BTC-USD', '0.1'], ['ETH-USD', '1']] as const) await api(page, 'PUT', `/portfolios/${p.id}/positions`, { instrument_id: await instrument(page, symbol), quantity, average_price: '100' })
-  await page.goto('/portfolio')
+  const id = await portfolio(page, [['BTC-USD', '0.1', '100'], ['ETH-USD', '1', '100']])
+  await page.goto(`/portfolios/${id}?tab=risk`)
   await expect(page.getByRole('region', { name: 'Value at risk and expected shortfall' }).getByRole('row')).toHaveCount(5)
+  await page.goto(`/portfolios/${id}?tab=rebalance`)
   await page.getByLabel('Target weights').selectOption({ label: 'Equal' })
   await page.getByLabel('Cash (%)').fill('10')
   await page.getByRole('button', { name: 'Calculate' }).click()
   await expect(page.getByRole('region', { name: 'Rebalancing' }).getByRole('cell', { name: '45.0%' })).not.toHaveCount(0)
+  await page.goto(`/portfolios/${id}`)
   await expect(page.getByRole('region', { name: 'Holdings' }).getByRole('cell', { name: '0.1', exact: true })).toBeVisible()
 })
 
 test('risk tools size from volatility, find the liquidation and stress by class', async ({ page }) => {
   await register(page)
   await api(page, 'POST', '/risk/profiles', { name: 'Main', account_equity: '10000' })
-  const p = await api<{ id: string }>(page, 'POST', '/portfolios', { name: 'Core', currency: 'USD', cash: '1000' })
-  await api(page, 'PUT', `/portfolios/${p.id}/positions`, { instrument_id: await instrument(page, 'BTC-USD'), quantity: '0.1', average_price: '100' })
+  await portfolio(page, [['BTC-USD', '0.1', '100']])
   await page.goto('/risk')
   await page.getByRole('button', { name: 'Position size' }).click()
   const margin = page.locator('section', { has: page.getByRole('heading', { name: 'Margin and liquidation' }) })
