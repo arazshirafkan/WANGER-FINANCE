@@ -24,7 +24,7 @@ repeated before a release.
 |---|---|
 | Backend tests with real PostgreSQL and Redis | 658 passed |
 | Frontend unit tests | 25 passed |
-| Browser tests on the built application | 33 passed in Chromium. **Firefox and WebKit have not run since the finance modules were added**; CI runs them |
+| Browser tests on the built application | 33 in each of Chromium, Firefox and WebKit (Safari's engine) |
 | Official publishers | Headlines of Fed, ECB and SEC and dates of Fed and BEA were read from the real servers; company filings were not |
 | Real market-data providers | Coinbase, Kraken, FRED, Frankfurter; Twelve Data with its public demo key, which serves a few symbols only |
 | Google | Its real servers were reached and refused an invented client as they should; no real sign-in yet |
